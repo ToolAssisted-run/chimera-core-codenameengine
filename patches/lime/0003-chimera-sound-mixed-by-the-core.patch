@@ -1,0 +1,270 @@
+--- a/project/src/media/openal/OpenALBindings.cpp
++++ b/project/src/media/openal/OpenALBindings.cpp
+@@ -13,6 +13,13 @@
+ #include <list>
+ #include <map>
+ 
++#ifdef CHIMERA_CORE
++// Chimera: the sound is not played by a device but mixed by the core, one
++// frame's samples at a time, from a loopback device (ALC_SOFT_loopback).
++ALCdevice* lime_chimera_alc_device = 0;
++extern "C" ALCdevice* chimera_lime_alc_device (void) { return lime_chimera_alc_device; }
++#endif
++
+ 
+ namespace lime {
+ 
+@@ -3068,7 +3075,16 @@
+ 
+ 		}
+ 
++		#ifdef CHIMERA_CORE
++		ALCint chimeraList[] = { ALC_FORMAT_CHANNELS_SOFT, ALC_STEREO_SOFT, ALC_FORMAT_TYPE_SOFT, ALC_SHORT_SOFT, ALC_FREQUENCY, 44100, 0 };
++		if (alcDevice == lime_chimera_alc_device) {
++			if (list != NULL) delete[] list;
++			list = NULL;
++		}
++		ALCcontext* alcContext = alcCreateContext (alcDevice, alcDevice == lime_chimera_alc_device ? chimeraList : list);
++		#else
+ 		ALCcontext* alcContext = alcCreateContext (alcDevice, list);
++		#endif
+ 
+ 		if (list != NULL) {
+ 
+@@ -3413,7 +3429,12 @@
+ 
+ 	value lime_alc_open_device (HxString devicename) {
+ 
++		#ifdef CHIMERA_CORE
++		ALCdevice* alcDevice = alcLoopbackOpenDeviceSOFT (NULL);
++		lime_chimera_alc_device = alcDevice;
++		#else
+ 		ALCdevice* alcDevice = alcOpenDevice (devicename.__s);
++		#endif
+ 		value ptr = (value)CFFIPointer ((void*)(uintptr_t)alcDevice, gc_alc_object);
+ 		al_gc_mutex.Lock ();
+ 		alcObjects[alcDevice] = ptr;
+--- a/src/lime/_internal/backend/native/NativeAudioSource.hx
++++ b/src/lime/_internal/backend/native/NativeAudioSource.hx
+@@ -1179,115 +1179,135 @@
+ 		fillBuffers(n);
+ 	}
+ 
++	static var streamProcessTicks:Int = 0;
++
+ 	static function streamThreadRun():Void
+ 	{
++		streamProcessTicks = 0;
++		while (streamTick())
++		{
++			Sys.sleep(STREAM_UPDATE_DELAY);
++		}
++
++		threadRunning = false;
++	}
++
++	#if chimera
++	// Chimera: there is no thread to refill the streams; the application
++	// refills them once a frame, before the frame's sound is mixed.
++	static function streamFrame(_):Void
++	{
++		if (!streamTick())
++		{
++			Application.current.onUpdate.remove(streamFrame);
++			threadRunning = false;
++		}
++	}
++	#end
++
++	/** One pass over the streams; false when there is nothing left to stream. */
++	static function streamTick():Bool
++	{
+ 		var backend:NativeAudioSource;
+ 		var i:Int;
+ 		var a:Int;
+ 		var b:Int;
+-
+-		var processTicks:Int = 0;
+ 		var canProcess:Bool;
+ 
+-		while (true)
++		queueMutex.acquire();
++
++		i = queuedStreamAudios.length;
++		a = streamAudios.length;
++		if (i == 0 && a == 0)
+ 		{
+-			queueMutex.acquire();
++			queueMutex.release();
++			return false;
++		}
+ 
+-			i = queuedStreamAudios.length;
+-			a = streamAudios.length;
+-			if (i == 0 && a == 0)
++		while (i-- > 0)
++		{
++			backend = queuedStreamAudios[i];
++			if (backend.streaming = backend.playing && backend.pending)
+ 			{
+-				queueMutex.release();
+-				break;
++				backend.pending = false;
++				streamAudios.push(backend);
++				a++;
+ 			}
++		}
+ 
+-			while (i-- > 0)
+-			{
+-				backend = queuedStreamAudios[i];
+-				if (backend.streaming = backend.playing && backend.pending)
+-				{
+-					backend.pending = false;
+-					streamAudios.push(backend);
+-					a++;
+-				}
+-			}
++		queuedStreamAudios.resize(0);
++		queueMutex.release();
+ 
+-			queuedStreamAudios.resize(0);
+-			queueMutex.release();
++		streamMutex.acquire();
++		i = a;
+ 
+-			streamMutex.acquire();
+-			i = a;
+-
+-			if (canProcess = (++processTicks == STREAM_PROCESS_TICKS)) processTicks = 0;
+-			while (i-- > 0)
++		if (canProcess = (++streamProcessTicks == STREAM_PROCESS_TICKS)) streamProcessTicks = 0;
++		while (i-- > 0)
++		{
++			backend = streamAudios[i];
++			if (backend.pending || backend.mutex == null)
+ 			{
+-				backend = streamAudios[i];
+-				if (backend.pending || backend.mutex == null)
+-				{
+-					backend.removeStream();
+-					continue;
+-				}
++				backend.removeStream();
++				continue;
++			}
+ 
+-				a = AL.getSourcei(backend.source, AL.BUFFERS_PROCESSED);
+-				if (!backend.mutex.tryAcquire())
++			a = AL.getSourcei(backend.source, AL.BUFFERS_PROCESSED);
++			if (!backend.mutex.tryAcquire())
++			{
++				if (a >= STREAM_PROCESS_BUFFERS)
+ 				{
+-					if (a >= STREAM_PROCESS_BUFFERS)
+-					{
+-						backend.mutex.acquire();
+-						if (backend.pending)
+-						{
+-							backend.removeStream();
+-							backend.mutex.release();
+-							continue;
+-						}
+-						a = AL.getSourcei(backend.source, AL.BUFFERS_PROCESSED);
+-					}
+-					else
++					backend.mutex.acquire();
++					if (backend.pending)
+ 					{
++						backend.removeStream();
++						backend.mutex.release();
+ 						continue;
+ 					}
++					a = AL.getSourcei(backend.source, AL.BUFFERS_PROCESSED);
++				}
++				else
++				{
++					continue;
+ 				}
++			}
+ 
+-				backend.skipBuffers(a);
++			backend.skipBuffers(a);
+ 
+-				if (!backend.streamEnded && (canProcess || backend.queuedBuffers <= STREAM_MIN_BUFFERS))
++			if (!backend.streamEnded && (canProcess || backend.queuedBuffers <= STREAM_MIN_BUFFERS))
++			{
++				try
+ 				{
+-					try
+-					{
+-						if (STREAM_PROCESS_BUFFERS > (a = backend.queuedBuffers < STREAM_MIN_BUFFERS ? STREAM_MIN_BUFFERS - backend.queuedBuffers : 0))
+-							a = STREAM_PROCESS_BUFFERS;
++					if (STREAM_PROCESS_BUFFERS > (a = backend.queuedBuffers < STREAM_MIN_BUFFERS ? STREAM_MIN_BUFFERS - backend.queuedBuffers : 0))
++						a = STREAM_PROCESS_BUFFERS;
+ 
+-						if ((b = STREAM_USABLE_BUFFERS - backend.queuedBuffers) < a)
+-							a = b;
++					if ((b = STREAM_USABLE_BUFFERS - backend.queuedBuffers) < a)
++						a = b;
+ 
+-						if (a > 0)
+-							backend.fillBuffers(a);
+-					}
+-					catch (e:haxe.Exception)
+-					{
+-						haxe.MainLoop.runInMainThread(haxe.Log.trace.bind(e.details() + '\n' + e.stack));
+-					}
++					if (a > 0)
++						backend.fillBuffers(a);
+ 				}
+-
+-				backend.queueBuffers();
+-
+-				if (AL.getSourcei(backend.source, AL.SOURCE_STATE) != AL.PLAYING)
++				catch (e:haxe.Exception)
+ 				{
+-					AL.sourcePlay(backend.source);
+-					backend.resetTimer((backend.loopPoints[1] - backend.bufferCurs[STREAM_MAX_BUFFERS - backend.queuedBuffers])
+-						* 1000.0 / backend.parent.buffer.sampleRate / backend.getPitch());
++					haxe.MainLoop.runInMainThread(haxe.Log.trace.bind(e.details() + '\n' + e.stack));
+ 				}
++			}
+ 
+-				if (backend.streamEnded && backend.queuedBuffers == AL.getSourcei(backend.source, AL.BUFFERS_QUEUED)) backend.removeStream();
++			backend.queueBuffers();
+ 
+-				backend.mutex.release();
++			if (AL.getSourcei(backend.source, AL.SOURCE_STATE) != AL.PLAYING)
++			{
++				AL.sourcePlay(backend.source);
++				backend.resetTimer((backend.loopPoints[1] - backend.bufferCurs[STREAM_MAX_BUFFERS - backend.queuedBuffers])
++					* 1000.0 / backend.parent.buffer.sampleRate / backend.getPitch());
+ 			}
+ 
+-			streamMutex.release();
+-			Sys.sleep(STREAM_UPDATE_DELAY);
++			if (backend.streamEnded && backend.queuedBuffers == AL.getSourcei(backend.source, AL.BUFFERS_QUEUED)) backend.removeStream();
++
++			backend.mutex.release();
+ 		}
+ 
+-		threadRunning = false;
++		streamMutex.release();
++		return true;
+ 	}
+ 
+ 	inline function removeStream():Void
+@@ -1357,7 +1377,12 @@
+ 		if (resumeThread && (!threadRunning || streamThread == null))
+ 		{
+ 			threadRunning = true;
++			#if chimera
++			streamProcessTicks = 0;
++			Application.current.onUpdate.add(streamFrame);
++			#else
+ 			streamThread = Thread.create(streamThreadRun);
++			#end
+ 		}
+ 	}
+ 

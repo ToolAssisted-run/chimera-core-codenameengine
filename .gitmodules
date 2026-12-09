@@ -1,0 +1,27 @@
+[submodule "extern/CodenameEngine"]
+	path = extern/CodenameEngine
+	url = https://github.com/CodenameCrew/CodenameEngine.git
+[submodule "extern/hxcpp"]
+	path = extern/hxcpp
+	url = https://github.com/CodenameCrew/cne-hxcpp.git
+[submodule "extern/openfl"]
+	path = extern/openfl
+	url = https://github.com/CodenameCrew/cne-openfl.git
+[submodule "extern/lime"]
+	path = extern/lime
+	url = https://github.com/CodenameCrew/cne-lime.git
+[submodule "extern/flixel"]
+	path = extern/flixel
+	url = https://github.com/CodenameCrew/cne-flixel.git
+[submodule "extern/flixel-addons"]
+	path = extern/flixel-addons
+	url = https://github.com/CodenameCrew/cne-flixel-addons.git
+[submodule "extern/flixel-animate"]
+	path = extern/flixel-animate
+	url = https://github.com/CodenameCrew/cne-flixel-animate.git
+[submodule "extern/hscript-improved"]
+	path = extern/hscript-improved
+	url = https://github.com/CodenameCrew/hscript-improved.git
+[submodule "extern/foxlite"]
+	path = extern/foxlite
+	url = https://github.com/dwdvIl/foxlite.git

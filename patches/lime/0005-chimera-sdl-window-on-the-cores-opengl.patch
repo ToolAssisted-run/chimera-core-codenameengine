@@ -1,0 +1,110 @@
+--- a/project/lib/sdl/src/video/dummy/SDL_nullvideo.c
++++ b/project/lib/sdl/src/video/dummy/SDL_nullvideo.c
+@@ -71,10 +71,79 @@
+     SDL_SendWindowEvent(window, SDL_EVENT_WINDOW_RESIZED, window->pending.w, window->pending.h);
+ }
+ 
++#ifdef SDL_CHIMERA_HOOKS
++/* Chimera: the window is the core's picture. It has no screen behind it;
++ * its OpenGL is the one the core brings (Mesa's OSMesa, drawing into the
++ * core's memory), reached through these functions of the core. */
++extern bool chimera_gl_load_library(void);
++extern SDL_FunctionPointer chimera_gl_get_proc_address(const char *proc);
++extern void *chimera_gl_create_context(int major, int minor, int profile, int flags, int width, int height);
++extern bool chimera_gl_make_current(void *context, int width, int height);
++extern bool chimera_gl_swap(int width, int height);
++extern void chimera_gl_destroy_context(void *context);
++extern void chimera_display_size(int *width, int *height);
++
++static bool CHIMERA_GL_LoadLibrary(SDL_VideoDevice *_this, const char *path)
++{
++    (void)path;
++    return chimera_gl_load_library() ? true : SDL_SetError("The core's OpenGL did not start");
++}
++
++static SDL_FunctionPointer CHIMERA_GL_GetProcAddress(SDL_VideoDevice *_this, const char *proc)
++{
++    return chimera_gl_get_proc_address(proc);
++}
++
++static void CHIMERA_GL_UnloadLibrary(SDL_VideoDevice *_this)
++{
++}
++
++static SDL_GLContext CHIMERA_GL_CreateContext(SDL_VideoDevice *_this, SDL_Window *window)
++{
++    void *context = chimera_gl_create_context(_this->gl_config.major_version, _this->gl_config.minor_version,
++                                              _this->gl_config.profile_mask, _this->gl_config.flags,
++                                              window->w, window->h);
++    if (!context) {
++        SDL_SetError("The core's OpenGL has no context of version %d.%d", _this->gl_config.major_version, _this->gl_config.minor_version);
++    }
++    return (SDL_GLContext)context;
++}
++
++static bool CHIMERA_GL_MakeCurrent(SDL_VideoDevice *_this, SDL_Window *window, SDL_GLContext context)
++{
++    return chimera_gl_make_current(context, window ? window->w : 0, window ? window->h : 0);
++}
++
++static bool CHIMERA_GL_SetSwapInterval(SDL_VideoDevice *_this, int interval)
++{
++    return true;
++}
++
++static bool CHIMERA_GL_GetSwapInterval(SDL_VideoDevice *_this, int *interval)
++{
++    *interval = 0;
++    return true;
++}
++
++static bool CHIMERA_GL_SwapWindow(SDL_VideoDevice *_this, SDL_Window *window)
++{
++    return chimera_gl_swap(window->w, window->h);
++}
++
++static bool CHIMERA_GL_DestroyContext(SDL_VideoDevice *_this, SDL_GLContext context)
++{
++    chimera_gl_destroy_context(context);
++    return true;
++}
++#endif // SDL_CHIMERA_HOOKS
++
+ // DUMMY driver bootstrap functions
+ 
+ static bool DUMMY_Available(const char *drivername)
+ {
++#ifdef SDL_CHIMERA_HOOKS
++    return true;
++#endif
+     const char *hint = SDL_GetHint(SDL_HINT_VIDEO_DRIVER);
+     if (hint && SDL_strstr(hint, drivername) != NULL) {
+         return true;
+@@ -111,6 +180,17 @@
+     device->UpdateWindowFramebuffer = SDL_DUMMY_UpdateWindowFramebuffer;
+     device->DestroyWindowFramebuffer = SDL_DUMMY_DestroyWindowFramebuffer;
+     device->free = DUMMY_DeleteDevice;
++#ifdef SDL_CHIMERA_HOOKS
++    device->GL_LoadLibrary = CHIMERA_GL_LoadLibrary;
++    device->GL_GetProcAddress = CHIMERA_GL_GetProcAddress;
++    device->GL_UnloadLibrary = CHIMERA_GL_UnloadLibrary;
++    device->GL_CreateContext = CHIMERA_GL_CreateContext;
++    device->GL_MakeCurrent = CHIMERA_GL_MakeCurrent;
++    device->GL_SetSwapInterval = CHIMERA_GL_SetSwapInterval;
++    device->GL_GetSwapInterval = CHIMERA_GL_GetSwapInterval;
++    device->GL_SwapWindow = CHIMERA_GL_SwapWindow;
++    device->GL_DestroyContext = CHIMERA_GL_DestroyContext;
++#endif
+ 
+     return device;
+ }
+@@ -184,6 +264,9 @@
+     mode.format = SDL_PIXELFORMAT_XRGB8888;
+     mode.w = 1024;
+     mode.h = 768;
++#ifdef SDL_CHIMERA_HOOKS
++    chimera_display_size(&mode.w, &mode.h);
++#endif
+     if (SDL_AddBasicVideoDisplay(&mode) == 0) {
+         return false;
+     }

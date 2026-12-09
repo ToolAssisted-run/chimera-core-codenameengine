@@ -1,0 +1,41 @@
+--- a/source/funkin/backend/system/Main.hx
++++ b/source/funkin/backend/system/Main.hx
+@@ -158,6 +158,9 @@
+ 		FlxG.signals.preStateSwitch.add(onStateSwitch);
+ 		FlxG.signals.postStateSwitch.add(onStateSwitchPost);
+ 		FlxG.signals.postUpdate.add(onUpdate);
++		#if chimera
++		FlxG.signals.postUpdate.add(ChimeraState.publish);
++		#end
+ 
+ 		FlxG.mouse.useSystemCursor = true;
+ 		#if DARK_MODE_WINDOW
+--- a/source/funkin/backend/system/ChimeraState.hx
++++ b/source/funkin/backend/system/ChimeraState.hx
+@@ -0,0 +1,26 @@
++package funkin.backend.system;
++
++#if chimera
++/**
++ * Chimera: the game's state, given to the core after every frame, which shows
++ * it to Chimera's tools as named properties (the core's "Game State" memory).
++ * Read only: the core copies these values and writes none back.
++ */
++@:cppFileCode('extern "C" void chimera_game_state(double songPosition, double beat, int step, double health, int score, int misses, int combo, double accuracy, int inSong);')
++class ChimeraState {
++	public static function publish():Void {
++		var ps = funkin.game.PlayState.instance;
++		var inSong = ps != null && FlxG.state == ps;
++		var songPosition:Float = Conductor.songPosition;
++		var beat:Float = Conductor.curBeatFloat;
++		var step:Int = Conductor.curStep;
++		var health:Float = inSong ? ps.health : 0;
++		var score:Int = inSong ? ps.songScore : 0;
++		var misses:Int = inSong ? ps.misses : 0;
++		var combo:Int = inSong ? ps.combo : 0;
++		var accuracy:Float = inSong ? ps.accuracy : 0;
++		var playing:Int = inSong ? 1 : 0;
++		untyped __cpp__('chimera_game_state({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8})', songPosition, beat, step, health, score, misses, combo, accuracy, playing);
++	}
++}
++#end

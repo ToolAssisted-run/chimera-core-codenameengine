@@ -1,0 +1,25 @@
+--- a/source/funkin/backend/system/framerate/SystemInfo.hx
++++ b/source/funkin/backend/system/framerate/SystemInfo.hx
+@@ -26,6 +26,14 @@
+ 	static var __formattedSysText:String = "";
+ 
+ 	public static function init() {
++		#if chimera
++		// Chimera: the machine is the core's, not the computer's. Nothing is
++		// asked of the computer (no program is run, no system file read):
++		// what the engine shows is the core's OpenGL, the one thing it has.
++		osInfo = "Chimera core";
++		@:privateAccess if (FlxG.renderTile && flixel.FlxG.stage.context3D != null && flixel.FlxG.stage.context3D.gl != null)
++			gpuName = Std.string(flixel.FlxG.stage.context3D.gl.getParameter(flixel.FlxG.stage.context3D.gl.RENDERER)).split("/")[0].trim();
++		#else
+ 		#if linux
+ 		var process = new HiddenProcess("cat", ["/etc/os-release"]);
+ 		if (process.exitCode() != 0) Logs.error('Unable to grab OS Label');
+@@ -149,6 +157,7 @@
+ 		} catch (e) {
+ 			Logs.error('Unable to grab RAM Type: $e');
+ 		}
++		#end
+ 		formatSysInfo();
+ 	}
+ 

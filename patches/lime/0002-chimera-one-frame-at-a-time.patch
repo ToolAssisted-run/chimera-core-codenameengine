@@ -1,0 +1,115 @@
+--- a/project/src/backend/sdl/SDLApplication.cpp
++++ b/project/src/backend/sdl/SDLApplication.cpp
+@@ -19,6 +19,16 @@
+ #include "imgui_impl_opengl3.h"
+ #endif
+ 
++#ifdef CHIMERA_CORE
++// Chimera: the core runs the application one frame at a time. The
++// application's loop runs on a coroutine of the core's; before each frame
++// it gives control back to the core (chimera_lime_yield), which returns to
++// it when the next frame is to be run. A frame is never paced or waited
++// for, and is always one step of the core's frame clock long.
++extern "C" void chimera_lime_yield (void);
++extern "C" double chimera_lime_frame_ms (void);
++#endif
++
+ namespace lime {
+ 
+ 	#if LIME_IMGUI
+@@ -73,11 +83,17 @@
+ 		SDL_SetHint (SDL_HINT_IOS_HIDE_HOME_INDICATOR, "3");
+ 		#endif
+ 
++		#ifdef CHIMERA_CORE
++		// the window and its events only: the sound is the core's, and the
++		// controls are given to the window by the core
++		Uint32 initFlags = SDL_INIT_VIDEO;
++		#else
+ 		Uint32 initFlags = SDL_INIT_VIDEO | SDL_INIT_GAMEPAD | SDL_INIT_JOYSTICK | SDL_INIT_SENSOR;
+ 
+ 		#ifdef LIME_OPENALSOFT
+ 		initFlags |= SDL_INIT_AUDIO;
+ 		#endif
++		#endif
+ 
+ 		if (!SDL_Init (initFlags)) {
+ 
+@@ -166,6 +182,17 @@
+ 
+ 		return 0;
+ 
++		#elif defined(CHIMERA_CORE)
++
++		while (active) {
++
++			chimera_lime_yield ();
++			Update ();
++
++		}
++
++		return Quit ();
++
+ 		#else
+ 
+ 		while (active) {
+@@ -856,7 +883,9 @@
+ 		SDL_SetiOSAnimationCallback (window->sdlWindow, 1, UpdateFrame, NULL);
+ 		#endif
+ 
++		#ifndef CHIMERA_CORE
+ 		framePacer.SetWindow (window->sdlWindow);
++		#endif
+ 
+ 	}
+ 
+@@ -873,11 +902,13 @@
+ 		// start the frame so render+swap lands just before the next compositor boundary
+ 		bool paced = false;
+ 
++		#ifndef CHIMERA_CORE
+ 		if (!inBackground) {
+ 
+ 			paced = framePacer.WaitFrameStart (frameTime.target);
+ 
+ 		}
++		#endif
+ 
+ 		SDL_Event event;
+ 
+@@ -901,7 +932,11 @@
+ 			#endif
+ 
+ 			applicationEvent.type = UPDATE;
++			#ifdef CHIMERA_CORE
++			applicationEvent.deltaTime = chimera_lime_frame_ms ();
++			#else
+ 			applicationEvent.deltaTime = std::fmax (0.0, (double)frameTime.frame / 1e6); // Use the duration of the *previous frame* for deltaTime
++			#endif
+ 			ApplicationEvent::Dispatch (&applicationEvent);
+ 
+ 			renderEvent.type = RENDER;
+@@ -912,6 +947,10 @@
+ 			#endif
+ 		}
+ 
++		#ifdef CHIMERA_CORE
++		return active;
++		#endif
++
+ 		// Measure the total duration of the current frame (update + render)
+ 		frameTime.current = SDL_GetTicksNS ();
+ 		frameTime.frame = frameTime.current - frameTime.previous;
+--- a/project/src/backend/sdl/SDLWindow.cpp
++++ b/project/src/backend/sdl/SDLWindow.cpp
+@@ -332,6 +332,10 @@
+ 
+ 	bool SDLWindow::SetFramePacerMode (int mode) {
+ 
++		#ifdef CHIMERA_CORE
++		return false;
++		#endif
++
+ 		FramePacer* framePacer = SDLApplication::GetFramePacer ();
+ 
+ 		if (!framePacer) return false;

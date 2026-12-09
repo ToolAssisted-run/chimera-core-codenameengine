@@ -1,0 +1,36 @@
+--- a/src/hx/Thread.cpp
++++ b/src/hx/Thread.cpp
+@@ -294,8 +294,12 @@
+ Dynamic __hxcpp_thread_create(Dynamic inStart)
+ #endif
+ {
+-    #ifdef EMSCRIPTEN
++    #if defined(EMSCRIPTEN)
+     return hx::Throw( HX_CSTRING("Threads are not supported on Emscripten") );
++    #elif defined(CHIMERA_CORE)
++    // Chimera: the machine has one thread; whatever would run beside the
++    // game is run by the game's own loop instead, or not at all.
++    return hx::Throw( HX_CSTRING("Threads are not supported in the Chimera core") );
+     #else
+     int threadNumber = g_nextThreadNumber++;
+ 
+--- a/src/hx/gc/Immix.cpp
++++ b/src/hx/gc/Immix.cpp
+@@ -194,7 +194,7 @@
+ #endif
+ 
+ 
+-#if HX_HAS_ATOMIC && (HXCPP_GC_DEBUG_LEVEL==0) && !defined(HXCPP_GC_VERIFY) && !defined(__EMSCRIPTEN__)
++#if HX_HAS_ATOMIC && (HXCPP_GC_DEBUG_LEVEL==0) && !defined(HXCPP_GC_VERIFY) && !defined(__EMSCRIPTEN__) && !defined(CHIMERA_CORE)
+   #if defined(HX_MACOS) || defined(HX_WINDOWS) || defined(HX_LINUX)
+   enum { MAX_GC_THREADS = 4 };
+   #else
+@@ -4533,7 +4533,7 @@
+    {
+       void *info = (void *)(size_t)inId;
+ 
+-      #if defined(__EMSCRIPTEN__)
++      #if defined(__EMSCRIPTEN__) || defined(CHIMERA_CORE)
+          // Only one thread
+       #else
+          sThreadWake[inId] = new std::condition_variable_any();

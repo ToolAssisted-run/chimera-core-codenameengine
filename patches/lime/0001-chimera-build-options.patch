@@ -1,0 +1,56 @@
+--- a/include.xml
++++ b/include.xml
+@@ -15,7 +15,7 @@
+ 	<define name="lime-cairo" if="native" />
+ 	<define name="lime-canvas" if="html5" />
+ 	<define name="lime-cffi" if="native" />
+-	<define name="lime-curl" unless="lime-console || lime-switch || emscripten || html5" />
++	<define name="lime-curl" unless="lime-console || lime-switch || emscripten || html5 || chimera" />
+ 	<define name="lime-dom" if="html5" />
+ 	<define name="lime-drlibs" if="native" />
+ 	<define name="lime-harfbuzz" if="native" />
+--- a/project/Build.xml
++++ b/project/Build.xml
+@@ -11,9 +11,9 @@
+ 	<set name="ios" value="1" if="iphone" />
+ 	<set name="tvos" value="1" if="appletv" />
+ 	<set name="LIME_CAIRO" value="1" />
+-	<set name="LIME_CURL" value="1" />
++	<set name="LIME_CURL" value="1" unless="chimera" />
+ 	<set name="LIME_DRLIBS" value="1" />
+-	<set name="LIME_EFSW" value="1" if="windows || mac || linux" unless="winrt" />
++	<set name="LIME_EFSW" value="1" if="windows || mac || linux" unless="winrt || chimera" />
+ 	<set name="LIME_JPEG" value="1" />
+ 	<!-- <set name="LIME_FAUDIO" value="1" /> -->
+ 	<set name="LIME_FREETYPE" value="1" />
+@@ -21,7 +21,7 @@
+ 	<!-- <set name="LIME_HASHLINK" value="1" if="windows || mac || linux" /> -->
+ 	<set name="LIME_HASHLINK" value="1" if="hashlink" />
+ 	<set name="LIME_LZMA" value="1" />
+-	<set name="LIME_MBEDTLS" value="1" unless="emscripten" />
++	<set name="LIME_MBEDTLS" value="1" unless="emscripten || chimera" />
+ 	<set name="LIME_OGG" value="1" />
+ 	<set name="LIME_OPUS" value="1" />
+ 	<set name="LIME_OPENALSOFT" value="1" if="windows || linux || mac || android || ios || tvos" />
+@@ -388,8 +388,8 @@
+ 		<files id="native-toolkit-openal" if="LIME_OPENALSOFT" />
+ 		<files id="native-toolkit-pixman" if="LIME_PIXMAN" />
+ 		<files id="native-toolkit-png" if="LIME_PNG" />
+-		<files id="native-toolkit-wayland-protocols" if="linux" />
+-		<files id="native-toolkit-sdl" if="LIME_SDL" unless="emscripten" />
++		<files id="native-toolkit-wayland-protocols" if="linux" unless="chimera" />
++		<files id="native-toolkit-sdl" if="LIME_SDL" unless="emscripten || chimera" />
+ 		<files id="native-toolkit-glad" if="LIME_GLAD" />
+ 		<files id="native-toolkit-vorbis" if="LIME_VORBIS" />
+ 		<files id="native-toolkit-vpx" if="LIME_VPX" />
+--- a/project/src/system/System.cpp
++++ b/project/src/system/System.cpp
+@@ -242,7 +242,7 @@
+ }
+ 
+ 
+-#ifdef HX_LINUX
++#if defined(HX_LINUX) && defined(__GLIBC__)
+ 
+ // Improve compatibility with old glibc
+ 

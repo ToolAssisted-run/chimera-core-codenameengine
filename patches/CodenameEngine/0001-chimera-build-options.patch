@@ -1,0 +1,74 @@
+--- a/project.xml
++++ b/project.xml
+@@ -22,16 +22,16 @@
+ 	<define name="DARK_MODE_WINDOW"/>
+ 
+ 	<!-- Should it checks for updates? -->
+-	<define name="UPDATE_CHECKING" if="desktop" unless="hl || debug || COMPILE_EXPERIMENTAL || TEST_BUILD"/>
++	<define name="UPDATE_CHECKING" if="desktop" unless="hl || debug || COMPILE_EXPERIMENTAL || TEST_BUILD || chimera"/>
+ 
+ 	<section if="cpp">
+ 		<!-- Compile With Discord Rich Presence -->
+ 		<!-- TODO: Update Discord RPC Library & Rewrite DiscordUtil -->
+ 		<!-- NOTE before v1.1.0 release: PLEASE DO THIS ABOVE -->
+-		<define name="DISCORD_RPC" if="desktop"/>
++		<define name="DISCORD_RPC" if="desktop" unless="chimera"/>
+ 
+ 		<!-- Compile with video support (hxvlc) -->
+-		<define name="VIDEO_CUTSCENES" if="desktop || mobile"/>
++		<define name="VIDEO_CUTSCENES" if="desktop || mobile" unless="chimera"/>
+ 	</section>
+ 
+ 	<!-- Compile with tracy, use to catch memory leaks, generally, don't use this, inflates memory usages by 16gb~ -->
+@@ -47,7 +47,7 @@
+ 	<!-- <define name="STRIPPED_COMPILE" unless="debug"/> -->
+ 
+ 	<!-- Comment this out to disable GitHub API integration !-->
+-	<define name="GITHUB_API" unless="web || hl"/>
++	<define name="GITHUB_API" unless="web || hl || chimera"/>
+ 
+ 	<!-- Comment this out to prevent unused classes from being compiled.
+ 		 Reduces compilation time at the cost of limited HScript flexibility. !-->
+@@ -61,7 +61,7 @@
+ 	<haxedef name="HSCRIPT_ABSTRACT_SUPPORT" unless="STRIPPED_COMPILE" />
+ 
+ 	<!-- Comment this out to disable multithreading !-->
+-	<haxedef name="ALLOW_MULTITHREADING" if="cpp"/>
++	<haxedef name="ALLOW_MULTITHREADING" if="cpp" unless="chimera"/>
+ 
+ 	<!-- Comment this out to disable mods folder !-->
+ 	<haxedef name="MOD_SUPPORT" unless="web"/>
+@@ -76,7 +76,7 @@
+ 	<haxedef name="SOFTCODED_STATES"/>
+ 
+ 	<!-- Comment this out to disable support for custom ndlls. !-->
+-	<haxedef name="NDLLS_SUPPORTED" unless="web || iphonesim || hl"/>
++	<haxedef name="NDLLS_SUPPORTED" unless="web || iphonesim || hl || chimera"/>
+ 
+ 	<!-- Comment this out to use the default OpenFL assets system for the assets/ folder. !-->
+ 	<define name="USE_ADAPTED_ASSETS" unless="web"/>
+@@ -103,6 +103,7 @@
+ 	<!--<set name="SWF_VERSION" value="11.8"/>-->
+ 
+ 	<!--Place custom nodes like icons here (higher priority to override the HaxeFlixel icon)-->
++	<section unless="chimera">
+ 	<icon path="assets/images/icon16.png" size='16'/>
+ 	<icon path="assets/images/icon32.png" size='24'/>
+ 	<icon path="assets/images/icon32.png" size='32'/>
+@@ -116,6 +117,7 @@
+ 	<icon path="assets/images/icon.png" size='512'/>
+ 	<icon path="assets/images/icon.png" size='768'/>
+ 	<icon path="assets/images/icon.png" size='1024'/>
++	</section>
+ 
+ 	<!-- ____________________________ Window Settings ___________________________ -->
+ 
+@@ -173,7 +175,7 @@
+ 	<library name="assets"    preload="true"  if="PRELOAD_ALL"/>
+ 	<library name="assets"    preload="false" if="NO_PRELOAD_ALL"/>
+ 
+-	<section unless="TEST_BUILD">
++	<section unless="TEST_BUILD || chimera">
+ 		<assets path="assets/"    rename="assets"	exclude="*.ogg" if="web"/>
+ 		<assets path="assets/"    rename="assets"	exclude="*.mp3" unless="web"/>
+ 

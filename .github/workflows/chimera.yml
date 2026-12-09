@@ -1,0 +1,175 @@
+name: chimera waterbox core
+
+# Builds the core from a fresh clone, tests it, and publishes the package.
+#
+# Everything the tests need is made here: the placeholder assets
+# (tests/make-placeholder-assets.py) hold none of Friday Night Funkin's
+# content, which may not be distributed, so every test runs here:
+#   - the native reference and the sandboxed core are the same machine (the
+#     sound, the steps, the game's properties; the pictures on the title
+#     screen), with savestates in the same process and in another;
+#   - the frame clock (stalls change nothing), a song's position following
+#     it, and notes hit by keys pressed on their frames;
+#   - Chimera's own checks of the package.
+# What is not run here: Friday Night Funkin's own assets and any mod.
+#
+# LLVM (for llvmpipe, the software OpenGL) and Mesa take most of an hour to
+# build here and change only with their scripts, so they are cached.
+
+on:
+  pull_request:
+    branches: [ "main" ]
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+  schedule:
+    # A nightly is published only when main moved since the last one; the
+    # shared publishing workflow checks.
+    - cron: '25 6 * * *'
+
+# Keyed by the event as well as the branch: otherwise the nightly schedule
+# and a push to main cancel each other.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+env:
+  CHIMERA_REF: main
+
+jobs:
+
+  gate:
+    name: build and test (native against sandbox, the package, Chimera's package checks)
+    # Ubuntu 24.04, not ubuntu-latest: on GitHub's 26.04 image GCC builds for
+    # x86-64-v3 (AVX2, FMA) by default, so a core built there would not run
+    # on an older processor and would round floating point differently
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Check out Chimera
+        uses: actions/checkout@v6
+        with:
+          repository: ToolAssisted-run/chimera
+          ref: ${{ env.CHIMERA_REF }}
+          path: chimera-checkout
+          submodules: recursive
+
+      - name: Install build dependencies
+        # The lib*-dev packages are what Chimera's own build needs; this core
+        # links none of them.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends meson ninja-build build-essential cmake pkg-config python3 python3-mako python3-packaging python3-pip python3-pil ffmpeg fonts-dejavu-core curl xz-utils bzip2 unzip patch libgl1-mesa-dev libegl-dev libx11-dev libxext-dev libasound2-dev
+
+      - name: Cache Qt
+        uses: actions/cache@v4
+        with:
+          path: ~/qt
+          key: qt-6.12.0-linux-aqt-3.3.0
+
+      - name: Build Chimera (the engine, chimera-run and the window)
+        run: chimera-checkout/tools/ci-chimera.sh "$HOME/qt"
+
+      # The checkout's path is in these two keys: a build folder names its
+      # sources by their full path, and a renamed repository is checked out
+      # under its new name.
+      - name: Which Meson the runner has
+        # a build folder one Meson set up, another cannot read: the runner's
+        # Meson changed on 2026-11-12 and every cached miniBox build failed
+        id: meson
+        run: echo "version=$(meson --version)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache miniBox's sandbox toolchain
+        uses: actions/cache@v4
+        with:
+          path: |
+            chimera-checkout/extern/chimera-common-minibox/build/meson-linux
+            chimera-checkout/extern/chimera-common-minibox/build/meson-cpp
+          key: guest-cpp-meson${{ steps.meson.outputs.version }}-${{ runner.os }}-${{ github.workspace }}-${{ hashFiles('chimera-checkout/extern/chimera-common-minibox/.git') }}-${{ hashFiles('chimera-checkout/extern/chimera-common-minibox/meson.build') }}
+
+      - name: Build miniBox (the sandbox, and its C++ toolchain)
+        run: |
+          mb="$PWD/chimera-checkout/extern/chimera-common-minibox"
+          [ -f "$mb/build/meson-linux/build.ninja" ] || meson setup "$mb/build/meson-linux" "$mb"
+          meson compile -C "$mb/build/meson-linux"
+          [ -f "$mb/build/meson-cpp/build.ninja" ] || meson setup "$mb/build/meson-cpp" "$mb" -Dguest_cpp=true
+          meson compile -C "$mb/build/meson-cpp"
+
+      - name: Cache LLVM and Mesa
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/llvm-native
+            build/llvm-guest
+            build/mesa
+          key: llvm-mesa-${{ runner.os }}-${{ github.workspace }}-${{ hashFiles('waterbox/build-llvm.sh', 'waterbox/guest-toolchain.cmake', 'waterbox/setup-mesa.sh', 'waterbox/mesa-patches/*') }}-${{ hashFiles('chimera-checkout/extern/chimera-common-minibox/.git') }}
+
+      - name: Build LLVM and Mesa (when not cached)
+        run: |
+          mb="$PWD/chimera-checkout/extern/chimera-common-minibox"
+          bash ./waterbox/build-llvm.sh native
+          bash ./waterbox/build-llvm.sh guest -m "$mb"
+          bash ./waterbox/setup-mesa.sh -n
+          bash ./waterbox/setup-mesa.sh -m "$mb"
+
+      - name: Run the test script
+        # It makes the C++ from Haxe, builds SDL, Lime and the engine for both,
+        # links both, and runs the tests. A run in which these did not pass has
+        # tested nothing, so they are asked for by name.
+        run: |
+          rc=0
+          bash ./waterbox/run-gate.sh -b -m "$PWD/chimera-checkout/extern/chimera-common-minibox" > gate.out 2>&1 || rc=$?
+          grep -v '^miniBox:' gate.out
+          [ "$rc" -eq 0 ]
+          for t in equivalence rerecord session stall teeth song; do
+            grep -q "^PASS $t:" gate.out || { echo "$t did not pass"; exit 1; }
+          done
+
+      - name: Build the package
+        # The commit is the version the package is stamped with: this is the
+        # build that is published, so it is what a movie can name. A package
+        # built by hand is stamped "+local" instead.
+        env:
+          CORE_VERSION: ${{ github.sha }}
+        run: bash ./waterbox/build-package.sh -r "$GITHUB_WORKSPACE/chimera-checkout"
+
+      - name: Package contract tests
+        env:
+          CHIMERA_CORES_DIR: ${{ github.workspace }}/chimera-checkout/build/Cores
+        run: chimera-checkout/build/meson-linux/source/ui/test-packages
+
+      - name: Upload the package
+        uses: actions/upload-artifact@v7
+        with:
+          name: codenameengine-${{ github.sha }}
+          path: chimera-checkout/build/Cores/codenameengine.chimeraCore
+          if-no-files-found: error
+
+      - name: Upload the test output on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-logs
+          path: |
+            gate.out
+            build/*.log
+
+  publish:
+    # What passed above, published as this core's own release: a dated `nightly-
+    # YYYY-MM-DD` from the scheduled run or one started by hand (a push to main
+    # publishes nothing), through the one workflow every Chimera core publishes
+    # with.
+    name: publish
+    needs: [ gate ]
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: write
+    uses: ToolAssisted-run/chimera/.github/workflows/publish-core.yml@main
+    with:
+      core-id: codenameengine
+      artifact: codenameengine-${{ github.sha }}
+      package: codenameengine.chimeraCore

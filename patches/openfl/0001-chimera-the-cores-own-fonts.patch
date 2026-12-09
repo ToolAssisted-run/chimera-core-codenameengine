@@ -1,0 +1,19 @@
+--- a/src/openfl/text/_internal/TextEngine.hx
++++ b/src/openfl/text/_internal/TextEngine.hx
+@@ -447,6 +447,16 @@
+ 			]);
+ 
+ 			__defaultFonts.set("_typewriter", new DefaultFontSet(typewriter, typewriterBold, typewriterItalic, typewriterBoldItalic));
++			#elseif chimera
++			// Chimera: the core's own fonts (DejaVu 2.37, carried in the core), never
++			// the computer's: the same text is drawn the same on every computer.
++			var dir = "/cne/core-fonts/";
++			__defaultFonts.set("_sans", new DefaultFontSet(processFontList([dir + "DejaVuSans.ttf"]), processFontList([dir + "DejaVuSans-Bold.ttf"]),
++				processFontList([dir + "DejaVuSans-Oblique.ttf"]), processFontList([dir + "DejaVuSans-BoldOblique.ttf"])));
++			__defaultFonts.set("_serif", new DefaultFontSet(processFontList([dir + "DejaVuSerif.ttf"]), processFontList([dir + "DejaVuSerif-Bold.ttf"]),
++				processFontList([dir + "DejaVuSerif-Italic.ttf"]), processFontList([dir + "DejaVuSerif-BoldItalic.ttf"])));
++			__defaultFonts.set("_typewriter", new DefaultFontSet(processFontList([dir + "DejaVuSansMono.ttf"]), processFontList([dir + "DejaVuSansMono-Bold.ttf"]),
++				processFontList([dir + "DejaVuSansMono-Oblique.ttf"]), processFontList([dir + "DejaVuSansMono-BoldOblique.ttf"])));
+ 			#elseif linux
+ 			__defaultFonts.set("_sans",
+ 				new DefaultFontSet(processFontList([new Process("fc-match", ["sans", "-f%{file}"]).stdout.readLine()]),

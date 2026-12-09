@@ -1,0 +1,29 @@
+--- a/project/lib/openal/al/event.cpp
++++ b/project/lib/openal/al/event.cpp
+@@ -212,6 +212,13 @@
+ 
+ void StartEventThrd(al::Context *ctx)
+ {
++#ifdef CHIMERA_CORE
++    /* Chimera: one thread. Nothing asks for the events this thread would
++     * hand out, and a thread beside the game is not part of the machine.
++     */
++    (void)ctx;
++    return;
++#endif
+     try {
+         ctx->mEventThread = std::thread{EventThread, ctx};
+     }
+--- a/project/lib/openal/alc/alc.cpp
++++ b/project/lib/openal/alc/alc.cpp
+@@ -461,6 +461,10 @@
+ #elif HAVE_SSE
+     capfilter |= CPU_CAP_SSE;
+ #endif
++#ifdef CHIMERA_CORE
++    /* Chimera: the same mixer on every computer, SSE2 being in every x86-64. */
++    capfilter &= CPU_CAP_SSE | CPU_CAP_SSE2;
++#endif
+     if(auto cpuopt = ConfigValueStr({}, {}, "disable-cpu-exts"sv))
+     {
+         if(auto const cpulist = std::string_view{*cpuopt}; al::case_compare(cpulist, "all"sv) == 0)

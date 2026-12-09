@@ -1,0 +1,240 @@
+{
+  "package": "codenameengine",
+  "effectiveTerms": "Apache-2.0 for Codename Engine; MIT for this core's own code, HaxeFlixel, OpenFL, Lime, hscript-improved, foxlite and Mesa; flixel-animate's MIT NON-AI licence; hxcpp's BSD-style licence; LGPL-2.0-or-later for OpenAL Soft and LGPL-2.1 or MPL-1.1 for cairo (both linked statically: this repository and the commits named are their corresponding source); the other C libraries under permissive licences (zlib, BSD, MIT, libpng, IJG, FreeType); Apache-2.0 with the LLVM exception for LLVM",
+  "commercialUse": "allowed",
+  "note": "The built core is Codename Engine (v1.1.0-rc4), a Friday Night Funkin' mod engine by CodenameCrew, compiled from Haxe to C++ with Haxe 4.3.7 and hxcpp from the submodules in extern/ (CodenameCrew's forks of hxcpp, Lime, OpenFL, HaxeFlixel and flixel-addons, flixel-animate, hscript-improved, foxlite) and the haxelib libraries named in waterbox/haxelibs.txt (hxWebSockets, markdown, nape-haxe4: MIT), each with this repository's patches/ applied; with the C libraries Lime carries (SDL 3, OpenAL Soft, cairo, pixman, FreeType, HarfBuzz, libpng, libjpeg-turbo, zlib, Ogg, Vorbis, Opus, opusfile, dr_libs, Dear ImGui); Mesa's llvmpipe behind OSMesa and LLVM for its OpenGL; miniz; and DejaVu fonts. The package carries none of Friday Night Funkin's art, music or charts: the project brings the assets and the mods. Codename Engine's README asks people not to release the whole engine on platforms; see docs/PLAN.md.",
+  "components": [
+    {
+      "name": "chimera-core-codenameengine (the core's own code and the build)",
+      "license": "MIT",
+      "url": "https://github.com/ToolAssisted-run/chimera-core-codenameengine",
+      "commit": "{selfCommit}",
+      "file": "LICENSE",
+      "sourceUrl": "https://github.com/ToolAssisted-run/chimera-core-codenameengine/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "Codename Engine",
+      "license": "Apache-2.0",
+      "url": "https://github.com/CodenameCrew/CodenameEngine",
+      "commit": "{submodule:extern/CodenameEngine}",
+      "file": "extern/CodenameEngine/LICENSE",
+      "sourceUrl": "https://github.com/CodenameCrew/CodenameEngine/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "hxcpp (CodenameCrew's fork: the Haxe C++ runtime and garbage collector)",
+      "license": "BSD-style (hxcpp's own licence)",
+      "url": "https://github.com/CodenameCrew/cne-hxcpp",
+      "commit": "{submodule:extern/hxcpp}",
+      "file": "extern/hxcpp/LICENSE.txt",
+      "sourceUrl": "https://github.com/CodenameCrew/cne-hxcpp/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "Lime (CodenameCrew's fork)",
+      "license": "MIT",
+      "url": "https://github.com/CodenameCrew/cne-lime",
+      "commit": "{submodule:extern/lime}",
+      "file": "extern/lime/LICENSE.md",
+      "sourceUrl": "https://github.com/CodenameCrew/cne-lime/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "OpenFL (CodenameCrew's fork)",
+      "license": "MIT",
+      "url": "https://github.com/CodenameCrew/cne-openfl",
+      "commit": "{submodule:extern/openfl}",
+      "file": "extern/openfl/LICENSE.md",
+      "sourceUrl": "https://github.com/CodenameCrew/cne-openfl/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "HaxeFlixel (CodenameCrew's fork)",
+      "license": "MIT",
+      "url": "https://github.com/CodenameCrew/cne-flixel",
+      "commit": "{submodule:extern/flixel}",
+      "file": "extern/flixel/LICENSE.md",
+      "sourceUrl": "https://github.com/CodenameCrew/cne-flixel/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "flixel-addons (CodenameCrew's fork)",
+      "license": "MIT",
+      "url": "https://github.com/CodenameCrew/cne-flixel-addons",
+      "commit": "{submodule:extern/flixel-addons}",
+      "file": "extern/flixel-addons/LICENSE.md",
+      "sourceUrl": "https://github.com/CodenameCrew/cne-flixel-addons/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "flixel-animate (CodenameCrew's fork)",
+      "license": "MIT NON-AI License (MIT with restrictions on use for training machine learning)",
+      "url": "https://github.com/CodenameCrew/cne-flixel-animate",
+      "commit": "{submodule:extern/flixel-animate}",
+      "file": "extern/flixel-animate/LICENSE",
+      "sourceUrl": "https://github.com/CodenameCrew/cne-flixel-animate/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "hscript-improved",
+      "license": "MIT",
+      "url": "https://github.com/CodenameCrew/hscript-improved",
+      "commit": "{submodule:extern/hscript-improved}",
+      "file": "extern/hscript-improved/LICENSE",
+      "sourceUrl": "https://github.com/CodenameCrew/hscript-improved/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "foxlite",
+      "license": "MIT",
+      "url": "https://github.com/dwdvIl/foxlite",
+      "commit": "{submodule:extern/foxlite}",
+      "file": "extern/foxlite/LICENSE",
+      "sourceUrl": "https://github.com/dwdvIl/foxlite/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "SDL 3 (in Lime)",
+      "license": "Zlib",
+      "url": "https://github.com/FunkinCrew/SDL",
+      "commit": "{submodule:extern/lime/project/lib/sdl}",
+      "file": "extern/lime/project/lib/sdl/LICENSE.txt",
+      "sourceUrl": "https://github.com/FunkinCrew/SDL/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "OpenAL Soft (in Lime)",
+      "license": "LGPL-2.0-or-later",
+      "url": "https://github.com/kcat/openal-soft",
+      "commit": "{submodule:extern/lime/project/lib/openal}",
+      "file": "extern/lime/project/lib/openal/COPYING",
+      "sourceUrl": "https://github.com/kcat/openal-soft/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "cairo (in Lime)",
+      "license": "LGPL-2.1-only OR MPL-1.1",
+      "url": "https://gitlab.freedesktop.org/cairo/cairo",
+      "commit": "{submodule:extern/lime/project/lib/cairo}",
+      "file": "extern/lime/project/lib/cairo/COPYING",
+      "sourceUrl": "https://gitlab.freedesktop.org/cairo/cairo/-/archive/{commit}/cairo-{commit}.tar.gz"
+    },
+    {
+      "name": "pixman (in Lime)",
+      "license": "MIT",
+      "url": "https://gitlab.freedesktop.org/pixman/pixman",
+      "commit": "{submodule:extern/lime/project/lib/pixman}",
+      "file": "extern/lime/project/lib/pixman/COPYING",
+      "sourceUrl": "https://gitlab.freedesktop.org/pixman/pixman/-/archive/{commit}/pixman-{commit}.tar.gz"
+    },
+    {
+      "name": "FreeType (in Lime)",
+      "license": "FTL OR GPL-2.0-or-later",
+      "url": "https://github.com/freetype/freetype",
+      "commit": "{submodule:extern/lime/project/lib/freetype}",
+      "file": "extern/lime/project/lib/freetype/LICENSE.TXT",
+      "sourceUrl": "https://github.com/freetype/freetype/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "HarfBuzz (in Lime)",
+      "license": "MIT-Modern-Variant",
+      "url": "https://github.com/harfbuzz/harfbuzz",
+      "commit": "{submodule:extern/lime/project/lib/harfbuzz}",
+      "file": "extern/lime/project/lib/harfbuzz/COPYING",
+      "sourceUrl": "https://github.com/harfbuzz/harfbuzz/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "libpng (in Lime)",
+      "license": "libpng-2.0",
+      "url": "https://github.com/glennrp/libpng",
+      "commit": "{submodule:extern/lime/project/lib/png}",
+      "file": "extern/lime/project/lib/png/LICENSE",
+      "sourceUrl": "https://github.com/glennrp/libpng/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "libjpeg-turbo (in Lime)",
+      "license": "IJG AND BSD-3-Clause AND Zlib",
+      "url": "https://github.com/libjpeg-turbo/libjpeg-turbo",
+      "commit": "{submodule:extern/lime/project/lib/jpeg}",
+      "file": "extern/lime/project/lib/jpeg/LICENSE.md",
+      "sourceUrl": "https://github.com/libjpeg-turbo/libjpeg-turbo/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "zlib (in Lime)",
+      "license": "Zlib",
+      "url": "https://github.com/madler/zlib",
+      "commit": "{submodule:extern/lime/project/lib/zlib}",
+      "file": "extern/lime/project/lib/zlib/LICENSE",
+      "sourceUrl": "https://github.com/madler/zlib/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "libogg (in Lime)",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/xiph/ogg",
+      "commit": "{submodule:extern/lime/project/lib/ogg}",
+      "file": "extern/lime/project/lib/ogg/COPYING",
+      "sourceUrl": "https://github.com/xiph/ogg/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "libvorbis (in Lime)",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/xiph/vorbis",
+      "commit": "{submodule:extern/lime/project/lib/vorbis}",
+      "file": "extern/lime/project/lib/vorbis/COPYING",
+      "sourceUrl": "https://github.com/xiph/vorbis/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "Opus (in Lime)",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/xiph/opus",
+      "commit": "{submodule:extern/lime/project/lib/opus}",
+      "file": "extern/lime/project/lib/opus/COPYING",
+      "sourceUrl": "https://github.com/xiph/opus/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "opusfile (in Lime)",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/xiph/opusfile",
+      "commit": "{submodule:extern/lime/project/lib/opusfile}",
+      "file": "extern/lime/project/lib/opusfile/COPYING",
+      "sourceUrl": "https://github.com/xiph/opusfile/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "dr_libs (in Lime)",
+      "license": "MIT-0 OR Unlicense",
+      "url": "https://github.com/mackron/dr_libs",
+      "commit": "{submodule:extern/lime/project/lib/dr_libs}",
+      "file": "extern/lime/project/lib/dr_libs/LICENSE",
+      "sourceUrl": "https://github.com/mackron/dr_libs/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "Dear ImGui (in Lime)",
+      "license": "MIT",
+      "url": "https://github.com/ocornut/imgui",
+      "commit": "{submodule:extern/lime/project/lib/imgui}",
+      "file": "extern/lime/project/lib/imgui/LICENSE.txt",
+      "sourceUrl": "https://github.com/ocornut/imgui/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "Mesa (llvmpipe + OSMesa, the core's OpenGL)",
+      "license": "MIT",
+      "url": "https://gitlab.freedesktop.org/mesa/mesa",
+      "version": "24.0.9",
+      "file": "build/mesa/docs/license.rst",
+      "sourceUrl": "https://archive.mesa3d.org/mesa-24.0.9.tar.xz"
+    },
+    {
+      "name": "LLVM (the compiler llvmpipe makes the shaders' code with)",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "url": "https://github.com/llvm/llvm-project",
+      "version": "18.1.8",
+      "file": "waterbox/licenses/LLVM-LICENSE.TXT",
+      "sourceUrl": "https://github.com/llvm/llvm-project/releases/download/llvmorg-18.1.8/llvm-project-18.1.8.src.tar.xz"
+    },
+    {
+      "name": "miniz (the core's zip reader)",
+      "license": "MIT",
+      "url": "https://github.com/richgel999/miniz",
+      "version": "3.0.2",
+      "file": "build/deps/miniz/LICENSE",
+      "sourceUrl": "https://github.com/richgel999/miniz/releases/download/3.0.2/miniz-3.0.2.zip"
+    },
+    {
+      "name": "DejaVu fonts 2.37 (the fonts OpenFL draws its default text with)",
+      "license": "Bitstream-Vera AND LicenseRef-DejaVu-public-domain",
+      "url": "https://github.com/dejavu-fonts/dejavu-fonts",
+      "version": "2.37",
+      "file": "build/deps/dejavu/LICENSE",
+      "sourceUrl": "https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2"
+    }
+  ]
+}
