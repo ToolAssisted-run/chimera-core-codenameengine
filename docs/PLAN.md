@@ -216,6 +216,16 @@ Friday Night Funkin's art, music or charts is in it.
   clone 4 min, LLVM 16, Mesa 2, `run-gate.sh -b` (every build, then the
   tests) 32: 14 passed; the package; Chimera's test-packages 0 failed;
   56 minutes in all. docs/BUILDING.md was followed as written.
+- The first nightly on GitHub (run 48581389466) stopped in the native
+  Lime build: Lime's OpenAL Soft compiles `core/rtkit.cpp` against
+  `dbus/dbus.h`, which chimera-dev has and GitHub's image has not. Every
+  compile of both Lime builds run again with `-M -MG` reads system
+  headers from build-essential's packages and `libdbus-1-dev` only (none
+  of the pipewire, spa, libdrm, Wayland, udev or X11 paths Lime's build
+  files name), and nothing of D-Bus is linked. The workflow installs
+  `libdbus-1-dev`, and bison and flex for Mesa (GitHub's image has those
+  two; a bare Ubuntu does not). Proved in a bare `ubuntu:24.04` container
+  with the workflow's apt line and its steps in order (2026-12-10).
 
 ## The release's assets (2026-12-10)
 

@@ -7,7 +7,10 @@ on). The outputs all go under `build/`, which git ignores.
 
 - gcc and g++ 13, make, cmake, ninja, meson, python3 (with `mako` and
   `packaging` for Mesa, which `setup-mesa.sh` installs in a virtual
-  environment of its own when the system has none), curl, git, unzip, bzip2.
+  environment of its own when the system has none), curl, git, unzip, bzip2,
+  and bison and flex for Mesa.
+- The D-Bus headers (`libdbus-1-dev`): Lime's OpenAL Soft compiles against
+  them in both builds, though nothing of D-Bus is linked.
 - Pillow (`python3-pil`) and ffmpeg with libvorbis, for the placeholder
   assets the tests run on; DejaVu Sans Mono (`fonts-dejavu-core`).
 - A Chimera checkout with its submodules, for miniBox (the sandbox and its

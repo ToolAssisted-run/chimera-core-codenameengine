@@ -61,10 +61,13 @@ jobs:
 
       - name: Install build dependencies
         # The lib*-dev packages are what Chimera's own build needs; this core
-        # links none of them.
+        # links none of them. libdbus-1-dev is for its headers only: Lime's
+        # OpenAL Soft compiles its rtkit.cpp (both builds) against
+        # dbus/dbus.h, and links nothing of D-Bus. Mesa's build needs bison
+        # and flex, which GitHub's image has anyway.
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends meson ninja-build build-essential cmake pkg-config python3 python3-mako python3-packaging python3-pip python3-pil ffmpeg fonts-dejavu-core curl xz-utils bzip2 unzip patch libgl1-mesa-dev libegl-dev libx11-dev libxext-dev libasound2-dev
+          sudo apt-get install -y --no-install-recommends meson ninja-build build-essential cmake pkg-config python3 python3-mako python3-packaging python3-pip python3-pil ffmpeg fonts-dejavu-core curl xz-utils bzip2 unzip patch libgl1-mesa-dev libegl-dev libx11-dev libxext-dev libasound2-dev libdbus-1-dev bison flex
 
       - name: Cache Qt
         uses: actions/cache@v4
@@ -126,7 +129,7 @@ jobs:
           bash ./waterbox/run-gate.sh -b -m "$PWD/chimera-checkout/extern/chimera-common-minibox" > gate.out 2>&1 || rc=$?
           grep -v '^miniBox:' gate.out
           [ "$rc" -eq 0 ]
-          for t in equivalence rerecord session stall "save data" "frame rate" "random seed" teeth song; do
+          for t in equivalence rerecord session stall "save data" "frame rate" "random seed" teeth song autoplay; do
             grep -q "^PASS $t:" gate.out || { echo "$t did not pass"; exit 1; }
           done
 
