@@ -19,6 +19,14 @@
  *
  * GATE_STALL_US=<n> in the environment makes the harness wait n microseconds
  * of the computer's time before every step: the machine must not notice.
+ *
+ * --autoplay FILE plays a chart: each line "SONG TIME LEN LANE" is a note of
+ * the SONG-th song played (1 for the first; a song begins where In Song turns
+ * on or the position goes back), at TIME ms of it, held LEN ms, on LANE 0-3
+ * (Left, Down, Up, Right). The note's key goes down on the step whose song
+ * position, from the Game State after the step before, is nearest TIME. It
+ * goes by the game's own state, so a run is as repeatable as the core is.
+ * --movie-out FILE writes what was held on every step, as a movie.
  */
 #ifndef GATE_HARNESS_H
 #define GATE_HARNESS_H
@@ -78,7 +86,37 @@ struct gate_opts
 	int turbo;
 	long turboSettle;
 	int mask[4];             /* x, y, w, h: a part of every picture left out of the digests */
+	const char *autoplayPath; /* a chart to play by the game's song position */
+	const char *movieOut;     /* per step: what was held, as a movie */
 };
+
+/* ------------------------------------------------------------ autoplay */
+
+struct gate_note { int song, lane; double t, len; };
+static struct gate_note *gate_notes;
+static long gate_nnotes;
+
+static int gate_load_autoplay(const char *path)
+{
+	FILE *f = fopen(path, "r");
+	if (!f) { perror(path); return 0; }
+	char line[256];
+	long cap = 0;
+	while (fgets(line, sizeof line, f))
+	{
+		struct gate_note n;
+		if (line[0] == '#' || sscanf(line, "%d %lf %lf %d", &n.song, &n.t, &n.len, &n.lane) != 4) continue;
+		if (n.lane < 0 || n.lane > 3) { fprintf(stderr, "gate: lane %d in %s\n", n.lane, path); return 0; }
+		if (gate_nnotes == cap)
+		{
+			cap = cap ? cap * 2 : 1024;
+			gate_notes = (struct gate_note *)realloc(gate_notes, (size_t)cap * sizeof *gate_notes);
+		}
+		gate_notes[gate_nnotes++] = n;
+	}
+	fclose(f);
+	return 1;
+}
 
 static uint64_t gate_fnv(uint64_t h, const void *p, size_t n)
 {
@@ -168,6 +206,23 @@ static int gate_run(const struct gate_core *c, const struct gate_opts *o)
 	}
 	if (o->moviePath && !gate_load_movie(o->moviePath))
 		return 1;
+	if (o->autoplayPath && (!c->game_state || !gate_load_autoplay(o->autoplayPath)))
+		return 1;
+	/* the autoplay's lanes: their keys, and the steps each is held */
+	static const char *const laneToken[4] = { "Left", "Down", "Up", "Right" };
+	int laneButton[4];
+	long laneFrom[4] = { 0 }, laneUntil[4] = { 0 };
+	for (int l = 0; l < 4; l++)
+	{
+		laneButton[l] = -1;
+		for (int b = 0; b < GATE_BTN_COUNT; b++)
+			if (!strcmp(gate_button_tokens[b], laneToken[l])) laneButton[l] = b;
+		if (laneButton[l] < 0) { fprintf(stderr, "gate: no input is called %s\n", laneToken[l]); return 1; }
+	}
+	char *noteDone = o->autoplayPath ? (char *)calloc((size_t)gate_nnotes + 1, 1) : NULL;
+	int song = 0, wasInSong = 0;
+	double lastPos = 0;
+	FILE *movieOut = o->movieOut ? fopen(o->movieOut, "w") : NULL;
 
 	const long frames = o->frames;
 	const long tail = frames / 2;
@@ -194,6 +249,38 @@ static int gate_run(const struct gate_core *c, const struct gate_opts *o)
 			if (f >= o->press[i].at && f < o->press[i].at + o->press[i].len)
 				if (!gate_apply_tokens(o->press[i].tokens, buttons, axes))
 					return 1;
+		if (noteDone && f > 0)
+		{
+			/* the game's state after the step before */
+			const uint8_t *g = c->game_state();
+			double pos;
+			memcpy(&pos, g, 8);
+			const int inSong = g[48];
+			if (inSong && (!wasInSong || pos < lastPos - 1000)) song++;
+			wasInSong = inSong;
+			lastPos = pos;
+			const double stepMs = 1000.0 * c->vsync_denominator() / c->vsync_numerator();
+			for (long i = 0; inSong && i < gate_nnotes; i++)
+			{
+				const struct gate_note *n = &gate_notes[i];
+				if (noteDone[i] || n->song != song || pos + stepMs < n->t - stepMs / 2) continue;
+				noteDone[i] = 1;
+				/* a key still down from the note before on its lane comes up for a step first */
+				const long from = laneUntil[n->lane] >= f ? f + 1 : f;
+				long hold = n->len > 0 ? (long)(n->len / stepMs) + 2 : 2;
+				laneFrom[n->lane] = from;
+				laneUntil[n->lane] = from + hold;
+			}
+			for (int l = 0; l < 4; l++)
+				if (f >= laneFrom[l] && f < laneUntil[l]) buttons[laneButton[l]] = 1;
+		}
+		if (movieOut)
+		{
+			int any = 0;
+			for (int b = 0; b < GATE_BTN_COUNT; b++)
+				if (buttons[b]) fprintf(movieOut, "%s%s", any++ ? "," : "", gate_button_tokens[b]);
+			fputc('\n', movieOut);
+		}
 
 		if (o->turbo && c->set_rendering)
 			c->set_rendering(f >= tail);
@@ -272,6 +359,8 @@ static int gate_run(const struct gate_core *c, const struct gate_opts *o)
 				gate_write_tga(o->shots[i].path, video, w, h);
 	}
 	if (framesOut) fclose(framesOut);
+	if (movieOut) fclose(movieOut);
+	free(noteDone);
 	if (stateOut) fclose(stateOut);
 	(void)sent;
 
@@ -335,6 +424,8 @@ static int gate_parse_opts(int argc, char **argv, int first, struct gate_opts *o
 		else if (!strcmp(argv[i], "--frames-out") && i + 1 < argc) o->framesOut = argv[++i];
 		else if (!strcmp(argv[i], "--state-out") && i + 1 < argc) o->stateOut = argv[++i];
 		else if (!strcmp(argv[i], "--turbo")) o->turbo = 1;
+		else if (!strcmp(argv[i], "--autoplay") && i + 1 < argc) o->autoplayPath = argv[++i];
+		else if (!strcmp(argv[i], "--movie-out") && i + 1 < argc) o->movieOut = argv[++i];
 		else if (!strcmp(argv[i], "--mask") && i + 1 < argc)
 		{
 			if (sscanf(argv[++i], "%d,%d,%d,%d", &o->mask[0], &o->mask[1], &o->mask[2], &o->mask[3]) != 4) { fprintf(stderr, "bad --mask %s\n", argv[i]); return 0; }

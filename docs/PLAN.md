@@ -217,6 +217,61 @@ Friday Night Funkin's art, music or charts is in it.
   tests) 32: 14 passed; the package; Chimera's test-packages 0 failed;
   56 minutes in all. docs/BUILDING.md was followed as written.
 
+## The release's assets (2026-12-10)
+
+Tested with Codename Engine's own release, `Codename.Engine-Linux.zip` of
+v1.1.0-rc4 (220,351,148 bytes, SHA-256
+5f3d81544159cf2cfad1bc7fe2c07c40a514fc6d2b28405ccb23e5b28672e471), put as
+it is in the Assets slot, as a user would. It is not in this repository and
+no test here needs it. Only the sandboxed core ran with it: the release's
+own program and scripts were never run, and the native reference was not
+run on it either, since it would run the release's HScript outside the
+sandbox (owner's rule, 2026-12-10). So native against sandbox is proved on
+the placeholder assets only.
+
+- **Boot and menus**: the intro, the title screen, the main menu, the story
+  menu (Tutorial, then Week 1 with its three songs) and Bopeebo's stage, by
+  their screenshots. Enter, Enter, Enter, Down, Enter from power-on starts
+  Week 1; its first countdown is on frame 901.
+- **The whole zip or only its assets folder**: a zip of only the release's
+  `assets` folder (176 MB) gives the same pictures, sound, steps and clock
+  over 600 frames as the whole release zip.
+- **Playing the songs**: the harness plays a chart by the game's own song
+  position (`--autoplay`, the notes read from the zip by
+  `tests/chart-notes.py`, which reads both chart formats: Codename Engine's
+  and the older one Fresh's charts use), and writes the keys it held as a
+  movie (`--movie-out`) that plays back the same run.
+- **Savestates**: Bopeebo (Start Song "bopeebo normal"), 1500 frames with
+  its notes played: saved at frame 1000 and loaded in a new host = the
+  straight run, in the sound, the steps, every picture and every property
+  every frame (16 notes hit, score 4800). A state is 200.7 MB (59.7 MB on
+  the placeholder assets).
+- **Chimera**: a project with the zip in its Assets slot and the keys the
+  sandbox held, 900 frames of Bopeebo: chimera-run and the window (run
+  headless) show the sandbox's last picture, every pixel, and its
+  properties (score 1800, combo 6, the same random state).
+- **Speed** (the processor's time, one core): 0.13 s a frame on Bopeebo in
+  the sandbox (201 s for 1500 frames), 0.10 s in chimera-run (90 s for 900).
+- **Week 1 in story mode**, 17,400 frames in the sandbox from power-on
+  (the menus by a movie, the notes by `--autoplay` on Normal): Bopeebo from
+  frame 901, all 59 notes hit (score 17,700, no misses); Fresh from frame
+  5,689, all 119 (35,700); Dadbattle from frame 10,763, all 138 (41,400);
+  back in the story menu from frame 16,104. Each song starts on the frame
+  after the one before it ends; no frame is a lag frame. The sound is 290 s
+  for 290 s of frames, silent (RMS under 50) only in the second each of
+  Fresh and Dadbattle ends. 39.5 minutes of the processor's time, 0.136 s
+  a frame.
+- **The week in Chimera**: a project of the zip and the keys the sandbox
+  held (321 presses), 17,400 frames: in chimera-run (2,288 s of the
+  processor, 1.4 GB of memory) and in the window run headless (2,935 s,
+  9.2 GB at most, the window keeping its states) the last picture is the
+  sandbox's, every pixel, and in chimera-run so are the properties, the
+  random numbers' state among them.
+- **Nothing differed from the placeholder assets** in what the core does:
+  no file was missing, nothing crashed, no lag frame. The engine's one
+  warning ("Failed to add attributes to ./.temp/") is on the placeholder
+  assets too.
+
 ## Native and sandbox (2026-12-09)
 
 One thing differs between the native reference and the sandbox, and it is
@@ -259,6 +314,10 @@ not in the machine's state; a second was found and fixed:
   stays in guest memory by design.
 - The teeth test is the comparison seeing a change: Enter on frame 30 and
   on frame 31 are two runs.
+- The autoplay tests (2026-12-10): a throwaway harness pressing each note
+  10 steps late misses all 11 (score 550), so "hits all 11 notes" fails;
+  the autoplay's movie with its first held step removed is another run, so
+  "replayed as a movie = the autoplay's run" fails.
 
 ## The frame rate (user-decided, 2026-12-10)
 
@@ -285,9 +344,9 @@ others are offered. Proposed on 2026-12-09; the owner chose 60.
 
 ## Next
 
-- A real Codename Engine release's assets and a mod, from boot to play.
-- The frontend test (Chimera's window and chimera-run with the package),
-  and the scenario on Windows.
+- A mod, from boot to play; the release's other weeks; the Windows and
+  macOS release zips (only the Linux one was tried).
+- The scenario on Windows.
 - Speed: a Drawing Size setting (a smaller window), the GPU bridge.
 - Writable properties, and a property for the song being played.
 - The save data slot (a project's own options and saves at power-on).

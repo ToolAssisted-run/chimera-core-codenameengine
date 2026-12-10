@@ -20,11 +20,17 @@
 #   song         the placeholder song "test", started by the Start Song
 #                setting: native = sandbox in the sound, the steps, the
 #                pictures (but the memory counter) and the game's properties
-#                (the random numbers' state among them) every frame; the song's position moves exactly one frame's
-#                time (1000/60 ms) a frame, in the countdown and in the song; the notes pressed on their frames
-#                are all hit ("Sick"), and with no keys they are all missed;
-#                a state saved in the song and loaded in a new host ends the
-#                song where the straight run does
+#                (the random numbers' state among them) every frame; the
+#                song's position moves exactly one frame's time (1000/60 ms)
+#                a frame, in the countdown and in the song; the notes pressed
+#                on their frames are all hit ("Sick"), and with no keys they
+#                are all missed; a state saved in the song and loaded in a
+#                new host ends the song where the straight run does
+#   autoplay     the harness playing the song's chart by the game's own song
+#                position (--autoplay, read by tests/chart-notes.py) hits
+#                every note, and the keys it held (--movie-out), replayed as
+#                a movie, are the same run: how the release's own songs are
+#                played in docs/PLAN.md ("The release's assets")
 #
 # usage: run-gate.sh -m <miniBox checkout> [-b]   (-b: build first)
 set -u
@@ -198,6 +204,17 @@ run_wbx song song.session.txt --frames $sframes "${press[@]}" --session-at 450 -
 run_wbx song song.plain.txt --frames $sframes "${press[@]}" --state-out "$work/song.plain.state"
 same song "$work/song.plain.txt" "$work/song.session.txt" "saved at frame 450 of the song, loaded in a new host = not"
 if cmp -s "$work/song.plain.state" "$work/song.session.state"; then pass "song: the properties after the load are the straight run's"; else fail "song: the properties after the load differ"; fi
+
+# ---------------------------------------------------------------- autoplay
+python3 -I "$root/tests/chart-notes.py" "$work/assets.zip" normal test > "$work/test.notes" 2> "$work/test.notes.err"
+run_wbx song song.auto.txt --frames $sframes --autoplay "$work/test.notes" --movie-out "$work/song.auto.movie" --state-out "$work/song.auto.state"
+last="$(tail -1 "$work/song.auto.state")"
+case "$last" in
+	*" score=3300 "*" misses=0 combo=11 "*) pass "autoplay: the chart played by the song's position hits all 11 notes ($last)" ;;
+	*) fail "autoplay: the chart played by the song's position ($last)" ;;
+esac
+run_wbx song song.replay.txt --frames $sframes --movie "$work/song.auto.movie" --state-out "$work/song.replay.state"
+same autoplay "$work/song.auto.txt" "$work/song.replay.txt" "the keys the autoplay held, replayed as a movie = the autoplay's run"
 
 echo "== $passed passed, $fails failed"
 [ "$fails" = 0 ]

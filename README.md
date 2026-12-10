@@ -31,15 +31,24 @@ Not published. Work in progress (Chimera issue 785):
   native build agree on the sound, the steps and every picture but the
   engine's memory counter; savestates land where the straight run does, in
   the same process and in another.
-- Not tried: Friday Night Funkin's own assets, and any mod.
-- Slow: the picture is drawn on the processor (Mesa's llvmpipe); at
-  1280x720 a frame takes about a sixth of a second.
+- With Codename Engine v1.1.0-rc4's own release zip in the Assets slot it
+  goes from power-on through the menus to Week 1 in story mode and plays
+  its three songs with every note hit; savestates load in another process
+  where the straight run is; Chimera's window and chimera-run play a movie
+  of it as the sandbox does.
+- Not tried: any mod, and the release's other weeks.
+- Slow: the picture is drawn on the processor (Mesa's llvmpipe): on
+  Bopeebo's stage a frame takes about a tenth of a second of one core.
 
 ## What you bring
 
-- **The assets**: the `assets` folder of a Codename Engine v1.1.0-rc4
-  release, as a zip (a zip of the release's whole folder works too). The
-  core carries none of Friday Night Funkin's art, music or charts.
+- **The assets**: download `Codename.Engine-Linux.zip` from Codename
+  Engine's [v1.1.0-rc4 release](https://github.com/CodenameCrew/CodenameEngine/releases/tag/v1.1.0-rc4)
+  (the version this core is built from) and put it, as it is, in the
+  project's Assets slot. The core reads only the zip's `assets` folder: it
+  never runs the program in it. A zip of just that `assets` folder works
+  the same and is smaller. The core carries none of Friday Night Funkin's
+  art, music or charts.
 - **Mods** (optional): each as the zip the engine reads, in the project's
   Mods slot. The Mod setting says which one the engine starts in.
 
