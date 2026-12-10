@@ -22,6 +22,18 @@ Neko 2.4.1 (`setup-haxe.sh`), LLVM 18.1.8 and Mesa 24.0.9 (`build-llvm.sh`,
 `setup-mesa.sh`), miniz 3.0.2, the DejaVu fonts 2.37; and the haxelib
 libraries at the versions in `waterbox/haxelibs.txt`.
 
+For the frontend test and Chimera's checks, Chimera itself must be built
+(its README, "Building": Qt 6.12, then `meson setup` with `-Dqt_ui=enabled`).
+
+## What CI does
+
+`.github/workflows/chimera.yml` does the same from a fresh clone on Ubuntu
+24.04: Chimera and miniBox, LLVM and Mesa (cached), `run-gate.sh -b` (every
+test asked for by name), the package stamped with the commit, the frontend
+test, Chimera's checks, and the package uploaded; a scheduled run or one
+started by hand publishes a nightly through Chimera's publish workflow.
+None of it needs any of Friday Night Funkin's content.
+
 ## The sources
 
     git clone --recurse-submodules https://github.com/ToolAssisted-run/chimera-core-codenameengine.git
@@ -44,6 +56,8 @@ folders are left out of the copy: the build never reads them.
     done
     waterbox/run-gate.sh -m $mb             # the tests (run-gate.sh -b runs all of the above first)
     waterbox/build-package.sh -r <chimera>  # the package, into <chimera>/build/Cores
+    tests/run-frontend.sh --chimera-root <chimera>   # the package through chimera-run and Chimera's window
+    <chimera>/build/meson-linux/source/ui/test-packages <chimera>/build/Cores   # Chimera's checks
 
 The two flavours are:
 

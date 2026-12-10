@@ -31,6 +31,7 @@
 		"prop.combo": "Geraakte noten op rij",
 		"prop.accuracy": "De nauwkeurigheid van het nummer dat gespeeld wordt, 0 tot 1 (-1 voor de eerste noot)",
 		"prop.in_song": "Er wordt een nummer gespeeld",
+		"prop.random_seed": "De stand van de willekeurige getallen van het spel (FlxG.random van HaxeFlixel): verandert elke keer dat het spel er een trekt",
 		"prop.frame": "Beelden die de machine heeft uitgevoerd",
 		"setting.drawingcode": "Tekencode",
 		"setting.drawingcode.about": "Welke instructies van de processor de code die de beelden tekent mag gebruiken. AVX2 (standaard): ook die van de meeste PC's sinds 2013, die sneller tekenen; op een computer zonder die instructies wordt Baseline gebruikt, en de beelden kunnen dan een tint afwijken van die van een andere computer. Baseline: alleen de instructies die elke 64-bits PC heeft, zodat een opname op elke computer dezelfde beelden geeft. Het spel zelf speelt in beide gevallen hetzelfde."

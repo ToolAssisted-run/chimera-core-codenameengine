@@ -8,6 +8,20 @@ Funkin' mod engine, and the mods made for it. It is the engine itself
 Chimera's sandbox, and produces one file, `codenameengine.chimeraCore`. In
 Chimera it is the **Codename Engine** game core.
 
+## Credits
+
+**Codename Engine is CodenameCrew's work**
+([github.com/CodenameCrew/CodenameEngine](https://github.com/CodenameCrew/CodenameEngine),
+[codename-engine.com](https://codename-engine.com)), made by its main
+developers and [its contributors](https://github.com/CodenameCrew/CodenameEngine/graphs/contributors),
+under the Apache-2.0 licence. This repository only builds it for Chimera,
+with the changes in `patches/`; everything the engine does is theirs. It
+also builds CodenameCrew's versions of HaxeFlixel, OpenFL, Lime and hxcpp,
+and flixel-animate by MaybeMaru, foxlite, hscript-improved and the libraries
+the package lists with their licences. Friday Night Funkin' is by
+ninjamuffin99, PhantomArcade, evilsk8r, kawaisprite and their team; none of
+its art, music or charts is in this repository or the package.
+
 ## Status
 
 Not published. Work in progress (Chimera issue 785):

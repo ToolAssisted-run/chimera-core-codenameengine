@@ -31,6 +31,7 @@
 		"prop.combo": "Note lovite la rând",
 		"prop.accuracy": "Precizia melodiei care se joacă, de la 0 la 1 (-1 înainte de prima notă)",
 		"prop.in_song": "Se joacă o melodie",
+		"prop.random_seed": "Starea numerelor aleatoare ale jocului (FlxG.random din HaxeFlixel): se schimbă de fiecare dată când jocul extrage unul",
 		"prop.frame": "Cadre rulate de mașină",
 		"setting.drawingcode": "Cod de desenare",
 		"setting.drawingcode.about": "Ce instrucțiuni ale procesorului poate folosi codul care desenează imaginile. AVX2 (implicit): și pe cele ale majorității PC-urilor făcute din 2013, care desenează mai repede; pe un computer fără ele se folosește Baseline, iar imaginile pot atunci să difere cu o nuanță de cele de pe alt computer. Baseline: doar pe cele pe care le are orice PC pe 64 de biți, astfel încât o înregistrare dă aceleași imagini pe orice computer. Jocul în sine se joacă la fel în ambele cazuri."

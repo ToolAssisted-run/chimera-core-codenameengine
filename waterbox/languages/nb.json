@@ -31,6 +31,7 @@
 		"prop.combo": "Treffede noter på rad",
 		"prop.accuracy": "Treffsikkerheten i sangen som spilles, 0 til 1 (-1 før første note)",
 		"prop.in_song": "En sang spilles",
+		"prop.random_seed": "Tilstanden til spillets tilfeldige tall (HaxeFlixels FlxG.random): den endres hver gang spillet trekker et",
 		"prop.frame": "Bilder maskinen har kjørt",
 		"setting.drawingcode": "Tegnekode",
 		"setting.drawingcode.about": "Hvilke av prosessorens instruksjoner koden som tegner bildene, kan bruke. AVX2 (standard): også de som finnes i de fleste PC-er laget siden 2013, som tegner raskere; på en datamaskin uten dem brukes Baseline, og bildene kan da avvike en nyanse fra en annen datamaskins. Baseline: bare de som alle 64-biters PC-er har, så en filmfil gir de samme bildene på alle datamaskiner. Selve spillet spilles likt uansett."

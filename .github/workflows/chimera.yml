@@ -10,6 +10,7 @@ name: chimera waterbox core
 #     screen), with savestates in the same process and in another;
 #   - the frame clock (stalls change nothing), a song's position following
 #     it, and notes hit by keys pressed on their frames;
+#   - the package in Chimera's headless runner and in its window;
 #   - Chimera's own checks of the package.
 # What is not run here: Friday Night Funkin's own assets and any mod.
 #
@@ -125,7 +126,7 @@ jobs:
           bash ./waterbox/run-gate.sh -b -m "$PWD/chimera-checkout/extern/chimera-common-minibox" > gate.out 2>&1 || rc=$?
           grep -v '^miniBox:' gate.out
           [ "$rc" -eq 0 ]
-          for t in equivalence rerecord session stall teeth song; do
+          for t in equivalence rerecord session stall "save data" "frame rate" "random seed" teeth song; do
             grep -q "^PASS $t:" gate.out || { echo "$t did not pass"; exit 1; }
           done
 
@@ -136,6 +137,18 @@ jobs:
         env:
           CORE_VERSION: ${{ github.sha }}
         run: bash ./waterbox/build-package.sh -r "$GITHUB_WORKSPACE/chimera-checkout"
+
+      - name: Run the frontend test
+        # The package through Chimera's headless runner and its window (run
+        # headless), against the sandbox reference.
+        run: |
+          rc=0
+          bash ./tests/run-frontend.sh --chimera-root "$GITHUB_WORKSPACE/chimera-checkout" > window.out 2>&1 || rc=$?
+          cat window.out
+          [ "$rc" -eq 0 ]
+          for t in package engine:movie engine:project window:project window:keybinds; do
+            grep -q "^$t  *PASS " window.out || { echo "$t did not pass"; exit 1; }
+          done
 
       - name: Package contract tests
         env:
@@ -156,6 +169,7 @@ jobs:
           name: build-logs
           path: |
             gate.out
+            window.out
             build/*.log
 
   publish:

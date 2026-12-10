@@ -31,6 +31,7 @@
 		"prop.combo": "Not yang kena berturut-turut",
 		"prop.accuracy": "Akurasi lagu yang sedang dimainkan, 0 sampai 1 (-1 sebelum not pertama)",
 		"prop.in_song": "Sebuah lagu sedang dimainkan",
+		"prop.random_seed": "Keadaan angka acak game (FlxG.random milik HaxeFlixel): berubah setiap kali game mengambil satu angka",
 		"prop.frame": "Frame yang sudah dijalankan mesin",
 		"setting.drawingcode": "Kode Gambar",
 		"setting.drawingcode.about": "Instruksi prosesor mana yang boleh dipakai kode yang menggambar gambar. AVX2 (bawaan): juga instruksi yang ada di kebanyakan PC buatan sejak 2013, yang menggambar lebih cepat; di komputer tanpa instruksi itu dipakai Baseline, dan gambarnya bisa sedikit berbeda warna dari gambar di komputer lain. Baseline: hanya instruksi yang dimiliki setiap PC 64-bit, sehingga rekaman memberi gambar yang sama di komputer mana pun. Game-nya sendiri dimainkan sama saja di kedua pilihan."

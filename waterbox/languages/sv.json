@@ -31,6 +31,7 @@
 		"prop.combo": "Träffade noter i rad",
 		"prop.accuracy": "Träffsäkerheten i låten som spelas, 0 till 1 (-1 före första noten)",
 		"prop.in_song": "En låt spelas",
+		"prop.random_seed": "Tillståndet för spelets slumptal (HaxeFlixels FlxG.random): det ändras varje gång spelet drar ett",
 		"prop.frame": "Bildrutor som maskinen har kört",
 		"setting.drawingcode": "Ritkod",
 		"setting.drawingcode.about": "Vilka av processorns instruktioner koden som ritar bilderna får använda. AVX2 (standard): även de som finns i de flesta PC sedan 2013, som ritar snabbare; på en dator utan dem används Baseline, och bilderna kan då skilja sig en nyans från en annan dators. Baseline: bara de som varje 64-bitars PC har, så att en inspelning ger samma bilder på vilken dator som helst. Själva spelet spelas likadant i båda fallen."

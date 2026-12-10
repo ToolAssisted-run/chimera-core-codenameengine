@@ -13,7 +13,8 @@
  *   - random numbers: Haxe's Math.random and Std.random call the C library's
  *     rand(), whose sequence is not the same in glibc and musl. Here it is
  *     the core's own (splitmix64, its state in the machine's memory), started
- *     from the Random Seed setting.
+ *     from the Random Seed setting; hxcpp's own srand(time ^ pid) at start
+ *     is mixed into it, and the process id is 1 in both builds.
  *   - the environment: empty.
  */
 #define _GNU_SOURCE
@@ -98,7 +99,28 @@ time_t __wrap_mktime(struct tm *tm) { return timegm(tm); }
 static uint64_t g_rand_state = 0x9e3779b97f4a7c15ull;
 
 
-void cne_random_seed(uint64_t seed) { g_rand_state = seed ^ 0x9e3779b97f4a7c15ull; }
+static uint64_t g_project_seed;
+
+/* the Random Seed setting: where the numbers start */
+void cne_random_seed(uint64_t seed)
+{
+	g_project_seed = seed;
+	g_rand_state = seed ^ 0x9e3779b97f4a7c15ull;
+}
+
+/* A program that seeds the C library's numbers itself (hxcpp seeds them at
+ * start with the time and its process id) seeds them on top of the Random
+ * Seed setting, so the setting still decides where they start. */
+static void program_seed(unsigned seed)
+{
+#ifdef CNE_BREAK_SEED
+	/* a test only (docs/PLAN.md): the program's own seed alone, as before
+	 * 2026-12-10 */
+	g_rand_state = (uint64_t)seed ^ 0x9e3779b97f4a7c15ull;
+#else
+	g_rand_state = (g_project_seed ^ 0x9e3779b97f4a7c15ull) + ((uint64_t)seed << 32 | seed);
+#endif
+}
 
 static uint64_t splitmix64(void)
 {
@@ -110,8 +132,8 @@ static uint64_t splitmix64(void)
 
 int __wrap_rand(void) { return (int)(splitmix64() >> 33); } /* 0 to 2^31-1, RAND_MAX in both C libraries */
 long __wrap_random(void) { return (long)(splitmix64() >> 33); }
-void __wrap_srand(unsigned seed) { cne_random_seed(seed); }
-void __wrap_srandom(unsigned seed) { cne_random_seed(seed); }
+void __wrap_srand(unsigned seed) { program_seed(seed); }
+void __wrap_srandom(unsigned seed) { program_seed(seed); }
 
 /* ------------------------------------------------------------ environment */
 
@@ -136,6 +158,11 @@ int __wrap_execvp(const char *file, char *const argv[]) { (void)file; (void)argv
 int __wrap_execve(const char *path, char *const argv[], char *const envp[]) { (void)path; (void)argv; (void)envp; errno = ENOSYS; return -1; }
 
 /* ----------------------------------------------------------- the computer */
+
+/* the program's process id: 1, as the sandbox says (hxcpp seeds the random
+ * numbers with it, and the native reference's own id would differ in every
+ * run) */
+int __wrap_getpid(void) { return 1; }
 
 #include <sys/utsname.h>
 #include <unistd.h>

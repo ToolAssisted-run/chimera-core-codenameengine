@@ -31,6 +31,7 @@
 		"prop.combo": "Ramte noder i træk",
 		"prop.accuracy": "Præcisionen i den sang, der spilles, 0 til 1 (-1 før første node)",
 		"prop.in_song": "En sang spilles",
+		"prop.random_seed": "Tilstanden for spillets tilfældige tal (HaxeFlixels FlxG.random): den ændrer sig hver gang spillet trækker et",
 		"prop.frame": "Billeder, maskinen har kørt",
 		"setting.drawingcode": "Tegnekode",
 		"setting.drawingcode.about": "Hvilke af processorens instruktioner koden, der tegner billederne, må bruge. AVX2 (standard): også dem i de fleste PC'er lavet siden 2013, som tegner hurtigere; på en computer uden dem bruges Baseline, og billederne kan så afvige en nuance fra en anden computers. Baseline: kun dem, som enhver 64-bit-PC har, så en optagelse giver de samme billeder på enhver computer. Selve spillet spilles ens i begge tilfælde."

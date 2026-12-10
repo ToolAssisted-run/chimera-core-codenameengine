@@ -21,7 +21,8 @@ No mod or tool-assisted run has been named yet.
   The engine's README asks, under "Usage Info", "Please do not": "Release
   the entirety of Codename Engine on platforms (mods that use Codename Engine
   as source are fine)". That is a wish, not a term of the licence; it is put
-  to the owner before anything is published (below, "For the owner").
+  to the owner before anything was published; the owner decided to publish
+  with clear credit (below, "Publishing, the licences and the names").
   flixel-animate's licence is MIT with a ban on using the software to train
   machine-learning models ("MIT NON-AI License"); it allows redistribution.
 - **Content.** Friday Night Funkin's own art, music and charts (the
@@ -191,8 +192,9 @@ Friday Night Funkin's art, music or charts is in it.
   at 0, on frame 150, and moves 1000/60 ms a frame from there. The 11 notes
   pressed on their frames (269, 329, ... 869) are all hit ("Sick": score
   3300, combo 11, accuracy 1); with no keys all 11 are missed (score -110,
-  health 0.4775). Native = sandbox in the sound, the steps and every
-  property every frame; a state saved at frame 450 and loaded in a new host
+  health 0.4775). Native = sandbox in the sound, the steps, every picture
+  but the memory counter and every property every frame (since
+  2026-12-10, below); a state saved at frame 450 and loaded in a new host
   ends the song where the straight run does.
 - **Size**: core.wbx 223 MB, the package 69 MB.
 - **Speed**: about 6 frames a second natively and 5 in the sandbox at
@@ -200,10 +202,25 @@ Friday Night Funkin's art, music or charts is in it.
   the title screen in 50 s natively, 60 s in the sandbox. The time is in
   llvmpipe's rasterizing, by samples of the stack.
 
+## The frontend test, and CI from a fresh clone (2026-12-10)
+
+- `tests/run-frontend.sh` (from the Godot cores'): the package through
+  chimera-run, from a project chimera-run makes of the assets and a movie
+  and from one written by `tests/make-project.py`, and through Chimera's
+  window run headless (Lua's `emu.getcorename()`, since Chimera no longer
+  has system ids in Lua); 300 frames of the song with its first note hit,
+  the last picture and the Game State compared with the sandbox
+  reference's; and the package's 107 bindings as the window's. 5 ok.
+- The CI workflow's steps, run by hand in chimera-dev from a fresh clone
+  of commit 0952ad0 with nothing cached (no runner for `act` here): the
+  clone 4 min, LLVM 16, Mesa 2, `run-gate.sh -b` (every build, then the
+  tests) 32: 14 passed; the package; Chimera's test-packages 0 failed;
+  56 minutes in all. docs/BUILDING.md was followed as written.
+
 ## Native and sandbox (2026-12-09)
 
-Two things differ between the native reference and the sandbox, and
-neither is in the machine's state:
+One thing differs between the native reference and the sandbox, and it is
+not in the machine's state; a second was found and fixed:
 
 - **The memory counter** in the engine's overlay (top left) shows hxcpp's
   count of bytes in use: 7.57 MB natively and 7.58 MB in the sandbox on the
@@ -212,16 +229,21 @@ neither is in the machine's state:
   pointers keeps a slightly different set of garbage. The tests leave that
   corner (320x64) out of the pictures they compare across the builds; the
   sandbox's own tests compare every picture whole.
-- **After the first note is hit**, the pictures differ in what the engine
-  places at random: which of a splash's two animations plays, and where a
-  rating flies. The game's properties and the sound stay the same every
-  frame. Not the cause, by measurement: the C library's rand() (the core's
-  own, called the same 7 times from the same places in both builds), heap
-  addresses (a 4 KiB shift of the sandbox's heap changes no picture and no
-  property), the maths library (the native build imports none of glibc's).
-  The cause is not found yet. The song test therefore compares the sound,
-  the steps and the properties across the builds, and the pictures only
-  sandbox against sandbox.
+- **The random numbers (found and fixed 2026-12-10).** After the first
+  note was hit, the pictures differed in what the engine places at random
+  (a splash's animation, where a rating flies), while the game's properties
+  and the sound agreed. FlxG.random's state, made a property ("Random.Seed",
+  patch CodenameEngine/0003), differed from frame 0. The cause: hxcpp seeds
+  the C library's numbers at start with `srand(time ^ getpid())`; the
+  process id was the native reference's own (a new one every run) and 1 in
+  the sandbox. That seeding also replaced the core's Random Seed setting,
+  which so had no effect. Now `getpid` answers 1 in both builds, and the
+  program's own seed is mixed into the setting's rather than replacing it.
+  Measured: 400 frames of the song with three notes hit, native = sandbox in
+  every picture but the memory counter and in every property every frame;
+  the Random Seed setting at 0 and at 1 starts FlxG.random at two different
+  places. The random seed test was seen to fail with the program's seed
+  replacing the setting's again (`CNE_BREAK_SEED`, a test build).
 
 ## Seen to fail (2026-12-09)
 
@@ -238,7 +260,7 @@ neither is in the machine's state:
 - The teeth test is the comparison seeing a change: Enter on frame 30 and
   on frame 31 are two runs.
 
-## The frame rate (decided 2026-12-09, for the owner to confirm)
+## The frame rate (user-decided, 2026-12-10)
 
 Codename Engine's own default is 120 frames a second (Options.hx). The core's
 Frame Rate setting defaults to 60: every frame is drawn on the processor and
@@ -246,25 +268,26 @@ costs the same at any rate, so 60 halves the time a movie takes to make and
 to play; a 60 Hz screen shows every frame; and the song's position moves in
 steps of 16.7 ms, well inside the engine's narrowest hit window (45 ms for
 "Sick"), so every note can still be hit on a frame of its own. 120 and the
-others are offered.
+others are offered. Proposed on 2026-12-09; the owner chose 60.
 
-## For the owner
+## Publishing, the licences and the names (user-decided, 2026-12-10)
 
-- Codename Engine's README, "Usage Info", "Please do not": "Release the
-  entirety of Codename Engine on platforms (mods that use Codename Engine as
-  source are fine)". The package is the whole engine. It is a request, not
-  a term of the Apache-2.0 licence.
-- flixel-animate is under the "MIT NON-AI License": MIT, plus a ban on
-  using the software to train machine-learning models.
-- The core's id `codenameengine`, system id `CodenameEngine`.
-- The Frame Rate default (60, above).
+- Codename Engine's README asks, under "Usage Info", "Please do not":
+  "Release the entirety of Codename Engine on platforms (mods that use
+  Codename Engine as source are fine)". The package is the whole engine.
+  The owner decided to publish it anyway, crediting CodenameCrew clearly in
+  this repository's README and documents (user-decided, 2026-12-10).
+- flixel-animate's "MIT NON-AI License" (MIT, plus a ban on using the
+  software to train machine-learning models) is accepted as it is, and
+  recorded in the package's licences (user-decided, 2026-12-10).
+- The core's id is `codenameengine` and its system id `CodenameEngine`
+  (user-decided, 2026-12-10).
 
 ## Next
 
 - A real Codename Engine release's assets and a mod, from boot to play.
 - The frontend test (Chimera's window and chimera-run with the package),
   and the scenario on Windows.
-- Why the random placements differ natively.
 - Speed: a Drawing Size setting (a smaller window), the GPU bridge.
 - Writable properties, and a property for the song being played.
 - The save data slot (a project's own options and saves at power-on).

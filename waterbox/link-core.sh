@@ -63,7 +63,7 @@ for w in fopen fopen64 open open64 opendir readdir readdir64 closedir mkdir rmdi
 	access stat lstat stat64 lstat64 getcwd chdir realpath getpwuid \
 	clock_gettime gettimeofday time localtime localtime_r mktime rand random srand srandom \
 	getenv secure_getenv dlopen dlsym dlclose SDL_GetBasePath SDL_GetPrefPath SDL_GetUserFolder \
-	fork vfork system popen posix_spawn posix_spawnp execv execvp execve uname sysconf get_nprocs get_nprocs_conf times clock; do
+	fork vfork system popen posix_spawn posix_spawnp execv execvp execve uname sysconf get_nprocs get_nprocs_conf times clock getpid; do
 	wraps="$wraps -Wl,--wrap=$w"
 done
 

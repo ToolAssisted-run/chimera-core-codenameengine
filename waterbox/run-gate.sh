@@ -16,10 +16,11 @@
 #   save data    Export Save Data is what the engine wrote in its save folder
 #                (its options), the same bytes in both builds
 #   frame rate   at 30 frames a second the core reports 30 frames a second
+#   random seed  the Random Seed setting changes where FlxG.random starts
 #   song         the placeholder song "test", started by the Start Song
-#                setting: native = sandbox in the sound, the steps, and the
-#                game's properties every frame (the pictures differ once a
-#                note is hit: docs/PLAN.md); the song's position moves exactly one frame's
+#                setting: native = sandbox in the sound, the steps, the
+#                pictures (but the memory counter) and the game's properties
+#                (the random numbers' state among them) every frame; the song's position moves exactly one frame's
 #                time (1000/60 ms) a frame, in the countdown and in the song; the notes pressed on their frames
 #                are all hit ("Sick"), and with no keys they are all missed;
 #                a state saved in the song and loaded in a new host ends the
@@ -82,15 +83,6 @@ same() { # same <test> <a> <b> <what>
 		fail "$1: $4"; diff "$2.d" "$3.d" | head -20
 	fi
 }
-same_sound() { # same_sound <test> <a> <b> <what>: the digests but the pictures'
-	digests "$2" | grep -v 'ideoHash=' > "$2.s"
-	digests "$3" | grep -v 'ideoHash=' > "$3.s"
-	if [ -s "$2.s" ] && cmp -s "$2.s" "$3.s"; then
-		pass "$1: $4"
-	else
-		fail "$1: $4"; diff "$2.s" "$3.s" | head -20
-	fi
-}
 differ() { # differ <test> <a> <b> <what>
 	digests "$2" > "$2.d"
 	digests "$3" > "$3.d"
@@ -149,6 +141,17 @@ else
 	fail "frame rate: $(grep '^vsync=' "$work/fps30.txt")"
 fi
 
+# ---------------------------------------------------------------- random seed
+mkwork seed1 '{"randomSeed":1}'
+run_wbx seed1 seed1.txt --frames 2 --state-out "$work/seed1.state"
+run_wbx title seed0.txt --frames 2 --state-out "$work/seed0.state"
+s0="$(sed -n '1s/.* seed=//p' "$work/seed0.state")"; s1="$(sed -n '1s/.* seed=//p' "$work/seed1.state")"
+if [ -n "$s0" ] && [ -n "$s1" ] && [ "$s0" != "$s1" ]; then
+	pass "random seed: the Random Seed setting decides where the game's random numbers start (0: $s0, 1: $s1)"
+else
+	fail "random seed: settings 0 and 1 give $s0 and $s1"
+fi
+
 # ---------------------------------------------------------------- teeth
 run_wbx title enter30.txt --frames 90 --press 30:Enter:1
 run_wbx title enter31.txt --frames 90 --press 31:Enter:1
@@ -169,7 +172,7 @@ done
 echo "== the song, $sframes frames"
 run_native song --frames $sframes "${mask[@]}" "${press[@]}" --state-out "$work/song.native.state"
 run_wbx song song.wbx.txt --frames $sframes "${mask[@]}" "${press[@]}" --state-out "$work/song.wbx.state"
-same_sound song "$work/song.native.txt" "$work/song.wbx.txt" "native = sandbox: the sound, the steps and the clock (not the pictures: docs/PLAN.md)"
+same song "$work/song.native.txt" "$work/song.wbx.txt" "native = sandbox: the sound, the steps, the clock and every picture but the memory counter"
 if cmp -s "$work/song.native.state" "$work/song.wbx.state"; then pass "song: native = sandbox: the game's properties every frame"; else fail "song: the game's properties differ"; diff "$work/song.native.state" "$work/song.wbx.state" | head -5; fi
 # the countdown counts to 0 at frame 149 and the song starts, at 0, on
 # frame 150: before, the position is -2483.33 + 16.667 f; after, 16.667 (f - 150)

@@ -12,7 +12,7 @@
  		#if DARK_MODE_WINDOW
 --- a/source/funkin/backend/system/ChimeraState.hx
 +++ b/source/funkin/backend/system/ChimeraState.hx
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,27 @@
 +package funkin.backend.system;
 +
 +#if chimera
@@ -21,7 +21,7 @@
 + * it to Chimera's tools as named properties (the core's "Game State" memory).
 + * Read only: the core copies these values and writes none back.
 + */
-+@:cppFileCode('extern "C" void chimera_game_state(double songPosition, double beat, int step, double health, int score, int misses, int combo, double accuracy, int inSong);')
++@:cppFileCode('extern "C" void chimera_game_state(double songPosition, double beat, int step, double health, int score, int misses, int combo, double accuracy, int inSong, int randomSeed);')
 +class ChimeraState {
 +	public static function publish():Void {
 +		var ps = funkin.game.PlayState.instance;
@@ -35,7 +35,8 @@
 +		var combo:Int = inSong ? ps.combo : 0;
 +		var accuracy:Float = inSong ? ps.accuracy : 0;
 +		var playing:Int = inSong ? 1 : 0;
-+		untyped __cpp__('chimera_game_state({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8})', songPosition, beat, step, health, score, misses, combo, accuracy, playing);
++		var randomSeed:Int = FlxG.random.currentSeed;
++		untyped __cpp__('chimera_game_state({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9})', songPosition, beat, step, health, score, misses, combo, accuracy, playing, randomSeed);
 +	}
 +}
 +#end

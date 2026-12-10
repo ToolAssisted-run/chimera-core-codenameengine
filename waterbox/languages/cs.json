@@ -31,6 +31,7 @@
 		"prop.combo": "Trefené noty za sebou",
 		"prop.accuracy": "Přesnost právě hrané skladby, 0 až 1 (-1 před první notou)",
 		"prop.in_song": "Hraje se skladba",
+		"prop.random_seed": "Stav náhodných čísel hry (FlxG.random z HaxeFlixel): mění se pokaždé, když hra nějaké vylosuje",
 		"prop.frame": "Snímky, které stroj provedl",
 		"setting.drawingcode": "Vykreslovací kód",
 		"setting.drawingcode.about": "Které instrukce procesoru smí používat kód, který kreslí obraz. AVX2 (výchozí): také instrukce většiny PC vyrobených od roku 2013, které kreslí rychleji; na počítači bez nich se použije Baseline a obraz se pak může od jiného počítače lišit o odstín. Baseline: jen instrukce, které má každé 64bitové PC, takže záznam dá stejný obraz na každém počítači. Samotná hra se hraje stejně v obou případech."

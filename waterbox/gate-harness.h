@@ -259,11 +259,11 @@ static int gate_run(const struct gate_core *c, const struct gate_opts *o)
 			/* the layout of core/cne-core.cpp's game_state */
 			const uint8_t *g = c->game_state();
 			double pos, beat, health, acc;
-			int32_t step, score, misses, combo;
+			int32_t step, score, misses, combo, seed;
 			memcpy(&pos, g + 0, 8); memcpy(&beat, g + 8, 8); memcpy(&step, g + 16, 4); memcpy(&score, g + 20, 4);
-			memcpy(&health, g + 24, 8); memcpy(&misses, g + 32, 4); memcpy(&combo, g + 36, 4); memcpy(&acc, g + 40, 8);
-			fprintf(stateOut, "%ld pos=%.3f beat=%.4f step=%d score=%d health=%.4f misses=%d combo=%d acc=%.4f song=%d\n",
-			        f, pos, beat, step, score, health, misses, combo, acc, g[48]);
+			memcpy(&health, g + 24, 8); memcpy(&misses, g + 32, 4); memcpy(&combo, g + 36, 4); memcpy(&acc, g + 40, 8); memcpy(&seed, g + 52, 4);
+			fprintf(stateOut, "%ld pos=%.3f beat=%.4f step=%d score=%d health=%.4f misses=%d combo=%d acc=%.4f song=%d seed=%d\n",
+			        f, pos, beat, step, score, health, misses, combo, acc, g[48], seed);
 		}
 		if (!read)
 			lag++;

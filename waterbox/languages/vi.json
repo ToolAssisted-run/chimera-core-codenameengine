@@ -31,6 +31,7 @@
 		"prop.combo": "Số nốt trúng liên tiếp",
 		"prop.accuracy": "Độ chính xác của bài hát đang chơi, từ 0 đến 1 (-1 trước nốt đầu tiên)",
 		"prop.in_song": "Đang chơi một bài hát",
+		"prop.random_seed": "Trạng thái số ngẫu nhiên của trò chơi (FlxG.random của HaxeFlixel): thay đổi mỗi lần trò chơi rút một số",
 		"prop.frame": "Số khung hình máy đã chạy",
 		"setting.drawingcode": "Mã vẽ",
 		"setting.drawingcode.about": "Những lệnh nào của bộ xử lý mà mã vẽ hình được phép dùng. AVX2 (mặc định): dùng cả các lệnh có trên hầu hết PC sản xuất từ năm 2013, giúp vẽ nhanh hơn; trên máy tính không có các lệnh đó thì Baseline được dùng, và khi đó hình ảnh có thể khác một chút sắc độ so với máy tính khác. Baseline: chỉ các lệnh mà mọi PC 64-bit đều có, nên một bản ghi cho ra cùng hình ảnh trên mọi máy tính. Bản thân trò chơi vẫn chơi giống nhau ở cả hai cách."

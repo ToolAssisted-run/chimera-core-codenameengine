@@ -31,6 +31,7 @@
 		"prop.combo": "Note colpite di fila",
 		"prop.accuracy": "La precisione della canzone in corso, da 0 a 1 (-1 prima della prima nota)",
 		"prop.in_song": "È in corso una canzone",
+		"prop.random_seed": "Lo stato dei numeri casuali del gioco (FlxG.random di HaxeFlixel): cambia ogni volta che il gioco ne estrae uno",
 		"prop.frame": "Fotogrammi eseguiti dalla macchina",
 		"setting.drawingcode": "Codice di disegno",
 		"setting.drawingcode.about": "Quali istruzioni del processore può usare il codice che disegna le immagini. AVX2 (predefinito): anche quelle della maggior parte dei PC prodotti dal 2013, che disegnano più in fretta; su un computer senza di esse si usa Baseline, e le immagini possono allora differire di una sfumatura da quelle di un altro computer. Baseline: solo quelle che ogni PC a 64 bit possiede, così un filmato dà le stesse immagini su qualsiasi computer. Il gioco in sé si gioca allo stesso modo in entrambi i casi."

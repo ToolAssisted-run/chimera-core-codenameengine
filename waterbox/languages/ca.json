@@ -31,6 +31,7 @@
 		"prop.combo": "Notes encertades seguides",
 		"prop.accuracy": "La precisió de la cançó que s'està jugant, de 0 a 1 (-1 abans de la primera nota)",
 		"prop.in_song": "S'està jugant una cançó",
+		"prop.random_seed": "L'estat dels nombres aleatoris del joc (FlxG.random de HaxeFlixel): canvia cada vegada que el joc en treu un",
 		"prop.frame": "Fotogrames que ha executat la màquina",
 		"setting.drawingcode": "Codi de dibuix",
 		"setting.drawingcode.about": "Quines instruccions del processador pot fer servir el codi que dibuixa les imatges. AVX2 (per defecte): també les de la majoria de PC fets des de 2013, que dibuixen més de pressa; en un ordinador sense elles es fa servir Baseline, i llavors les imatges poden diferir en un matís de les d'un altre ordinador. Baseline: només les que té tot PC de 64 bits, així una pel·lícula dona les mateixes imatges a qualsevol ordinador. El joc en si es juga igual en tots dos casos."

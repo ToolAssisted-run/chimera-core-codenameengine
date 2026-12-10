@@ -31,6 +31,7 @@
 		"prop.combo": "Art arda vurulan notalar",
 		"prop.accuracy": "Çalınan şarkının isabeti, 0 ile 1 arası (ilk notadan önce -1)",
 		"prop.in_song": "Bir şarkı çalınıyor",
+		"prop.random_seed": "Oyunun rastgele sayılarının durumu (HaxeFlixel'in FlxG.random'ı): oyun her sayı çektiğinde değişir",
 		"prop.frame": "Makinenin çalıştırdığı kareler",
 		"setting.drawingcode": "Çizim kodu",
 		"setting.drawingcode.about": "Resimleri çizen kodun işlemcinin hangi komutlarını kullanabileceği. AVX2 (varsayılan): 2013'ten beri yapılan çoğu PC'nin komutlarını da kullanır, böylece daha hızlı çizer; bu komutlar olmayan bir bilgisayarda Baseline kullanılır ve resimler o zaman başka bir bilgisayarınkinden bir ton farklı olabilir. Baseline: yalnızca her 64 bit PC'de olan komutlar, böylece bir film her bilgisayarda aynı resimleri verir. Oyunun kendisi iki durumda da aynı oynanır."

@@ -165,14 +165,15 @@ struct game_state
 	int32_t combo;          /* 36 */
 	double accuracy;        /* 40 */
 	uint8_t in_song;        /* 48 */
-	uint8_t pad[7];
+	uint8_t pad[3];
+	int32_t random_seed;    /* 52 */
 	uint64_t frame;         /* 56 */
 };
 static_assert(sizeof(game_state) == 64, "the property table's offsets");
 static game_state g_state;
 
 extern "C" void chimera_game_state(double song_position, double beat, int step, double health, int score, int misses,
-                                   int combo, double accuracy, int in_song)
+                                   int combo, double accuracy, int in_song, int random_seed)
 {
 	g_state.song_position = song_position;
 	g_state.beat = beat;
@@ -183,6 +184,7 @@ extern "C" void chimera_game_state(double song_position, double beat, int step, 
 	g_state.combo = combo;
 	g_state.accuracy = accuracy;
 	g_state.in_song = in_song ? 1 : 0;
+	g_state.random_seed = random_seed;
 }
 
 static char g_load_error[1024];
@@ -561,6 +563,7 @@ ECL_EXPORT const char *GetGameProperties(void)
 	       "{\"name\": \"Play.Combo\", \"domain\": \"Game State\", \"offset\": 36, \"type\": \"s32\", \"group\": \"Play\", \"writable\": false, \"description\": \"prop.combo\"},"
 	       "{\"name\": \"Play.Accuracy\", \"domain\": \"Game State\", \"offset\": 40, \"type\": \"f64\", \"group\": \"Play\", \"writable\": false, \"description\": \"prop.accuracy\"},"
 	       "{\"name\": \"Play.In Song\", \"domain\": \"Game State\", \"offset\": 48, \"type\": \"bool\", \"group\": \"Play\", \"writable\": false, \"description\": \"prop.in_song\"},"
+	       "{\"name\": \"Random.Seed\", \"domain\": \"Game State\", \"offset\": 52, \"type\": \"s32\", \"group\": \"Random\", \"writable\": false, \"description\": \"prop.random_seed\"},"
 	       "{\"name\": \"Frame\", \"domain\": \"Game State\", \"offset\": 56, \"type\": \"u64\", \"writable\": false, \"description\": \"prop.frame\"}"
 	       "]}";
 }

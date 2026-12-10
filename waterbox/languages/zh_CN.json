@@ -31,6 +31,7 @@
 		"prop.combo": "连续击中的音符",
 		"prop.accuracy": "正在游玩的歌曲的准确率，0 到 1（第一个音符之前为 -1）",
 		"prop.in_song": "正在游玩一首歌曲",
+		"prop.random_seed": "游戏随机数的状态(HaxeFlixel 的 FlxG.random):游戏每取一个随机数就会改变",
 		"prop.frame": "机器已运行的帧数",
 		"setting.drawingcode": "绘制代码",
 		"setting.drawingcode.about": "绘制画面的代码可以使用哪些处理器指令。AVX2（默认）：也使用 2013 年以来制造的大多数 PC 具备的指令，绘制更快；在没有这些指令的电脑上会使用 Baseline，这时画面可能与另一台电脑的画面有细微的色差。Baseline：只使用每台 64 位 PC 都有的指令，因此录像在任何电脑上都得到相同的画面。游戏本身在两种情况下的玩法完全相同。"

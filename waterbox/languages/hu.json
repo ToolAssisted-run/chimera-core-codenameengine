@@ -31,6 +31,7 @@
 		"prop.combo": "Egymás után eltalált hangjegyek",
 		"prop.accuracy": "A játszott dal pontossága, 0 és 1 között (-1 az első hangjegy előtt)",
 		"prop.in_song": "Éppen egy dal megy",
+		"prop.random_seed": "A játék véletlenszámainak állapota (a HaxeFlixel FlxG.random-ja): minden alkalommal változik, amikor a játék húz egyet",
 		"prop.frame": "A gép által lefuttatott képkockák",
 		"setting.drawingcode": "Rajzolókód",
 		"setting.drawingcode.about": "A processzor mely utasításait használhatja a képeket rajzoló kód. AVX2 (alapértelmezett): a 2013 óta gyártott legtöbb PC utasításait is, amelyekkel gyorsabban rajzol; olyan számítógépen, amelyen ezek nincsenek, a Baseline lesz használva, és a képek ekkor egy árnyalatnyit eltérhetnek egy másik számítógépétől. Baseline: csak azokat, amelyek minden 64 bites PC-ben megvannak, így a felvétel bármely számítógépen ugyanazokat a képeket adja. Maga a játék mindkét esetben ugyanúgy játszódik."

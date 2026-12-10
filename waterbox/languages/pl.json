@@ -31,6 +31,7 @@
 		"prop.combo": "Nuty trafione z rzędu",
 		"prop.accuracy": "Celność granego utworu, od 0 do 1 (-1 przed pierwszą nutą)",
 		"prop.in_song": "Trwa granie utworu",
+		"prop.random_seed": "Stan liczb losowych gry (FlxG.random z HaxeFlixel): zmienia się za każdym razem, gdy gra jakąś losuje",
 		"prop.frame": "Klatki wykonane przez maszynę",
 		"setting.drawingcode": "Kod rysowania",
 		"setting.drawingcode.about": "Których instrukcji procesora może używać kod rysujący obraz. AVX2 (domyślnie): także tych z większości PC wyprodukowanych od 2013 roku, które rysują szybciej; na komputerze bez nich używany jest Baseline i obraz może wtedy różnić się odcieniem od obrazu z innego komputera. Baseline: tylko te, które ma każdy 64-bitowy PC, więc nagranie daje ten sam obraz na każdym komputerze. Sama gra przebiega tak samo w obu przypadkach."

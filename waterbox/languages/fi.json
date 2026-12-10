@@ -31,6 +31,7 @@
 		"prop.combo": "Peräkkäin osutut nuotit",
 		"prop.accuracy": "Pelattavan kappaleen tarkkuus välillä 0 ja 1 (-1 ennen ensimmäistä nuottia)",
 		"prop.in_song": "Kappaletta pelataan",
+		"prop.random_seed": "Pelin satunnaislukujen tila (HaxeFlixelin FlxG.random): se muuttuu aina, kun peli arpoo luvun",
 		"prop.frame": "Ruudut, jotka kone on ajanut",
 		"setting.drawingcode": "Piirtokoodi",
 		"setting.drawingcode.about": "Mitä suorittimen käskyjä kuvia piirtävä koodi saa käyttää. AVX2 (oletus): myös useimpien vuodesta 2013 tehtyjen PC-koneiden käskyt, joilla piirto on nopeampaa; tietokoneella, jossa niitä ei ole, käytetään Baseline-tilaa, ja kuvat voivat silloin erota toisen tietokoneen kuvista sävyn verran. Baseline: vain käskyt, jotka jokaisessa 64-bittisessä PC:ssä on, joten tallenne antaa samat kuvat millä tahansa tietokoneella. Itse peli pelataan samoin kummassakin tapauksessa."
