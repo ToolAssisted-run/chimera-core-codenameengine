@@ -24,7 +24,9 @@ its art, music or charts is in this repository or the package.
 
 ## Status
 
-Not published. Work in progress (Chimera issue 785):
+Published: the nightly releases of this repository have
+`codenameengine.chimeraCore` (the first, nightly-2026-12-10, from
+1ecb1933). What has been tried (Chimera issue 785):
 
 - The engine starts, shows its title screen and plays a song, on a
   placeholder assets pack this repository makes; the sandbox and a plain
