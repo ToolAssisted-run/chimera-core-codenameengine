@@ -352,6 +352,30 @@ others are offered. Proposed on 2026-12-09; the owner chose 60.
 - The core's id is `codenameengine` and its system id `CodenameEngine`
   (user-decided, 2026-12-10).
 
+## The picture is in no state (Chimera's turbo states check, 2026-12-11)
+
+Chimera's Turbo seek runs frames without drawing them
+(`SetRenderingEnabled(0)`) and stores states on the way; each must be the
+same bytes as a state stored after the same frames drawn, or TAStudio's
+state history check reports them as bad (the owner decided on 2026-12-10
+that every core's test script checks this). The engine draws every frame
+either way (Mesa's llvmpipe, into OSMesa's buffer); only the copy into the
+picture handed out was skipped. But that picture, its size and the drawing
+switch were in memory a state holds, so Chimera's check named `g_render`,
+`g + 0x2abe0` (the picture, 3,690,496 bytes of it at 1280x720) and
+`g + 0x814465` (5 bytes: the picture's size, set only on frames drawn).
+
+Every frame drawn copies the whole window into the picture and nothing
+reads it back, so the picture and the switch are now `ECL_INVISIBLE`, and
+the size is set at every swap, drawn or not. A state of the placeholder project at frame 250, every frame
+drawn, went from 104,088,066 to 99,361,278 bytes.
+
+`tests/run-frontend.sh` runs the check as `engine:turbo-states`
+(`chimera-run --check-turbo-states 100,200,300` on the placeholder assets'
+project, the song playing), and CI asks for it by name. It runs on Mesa's
+llvmpipe, as everything in this core does. With the picture put back in
+ordinary memory, broken on purpose, it failed and named `g_picture`.
+
 ## Next
 
 - A mod, from boot to play; the release's other weeks; the Windows and

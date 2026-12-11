@@ -145,11 +145,17 @@ static struct
 	int32_t axes[8], sent_axes[8];
 	int audio_frames;
 	int16_t audio[MIX_RATE * 2];
-	uint32_t picture[MAX_W * MAX_H];
-	int pic_w, pic_h;
+	int pic_w, pic_h;      /* the picture's size, worked out at every swap */
 	int frame_swapped;     /* the program swapped its window this frame */
 	int focused;
 } g;
+
+/* The picture handed out, and the drawing switch below, are in no savestate.
+ * A Turbo seek runs frames without drawing them and stores states on the
+ * way; each must be the same bytes as a state stored after the same frames
+ * drawn. Every frame drawn copies the whole window into it and nothing reads
+ * it back, so it is only output. */
+ECL_INVISIBLE static uint32_t g_picture[MAX_W * MAX_H];
 
 /* The game's state, as the program gives it after every frame
  * (ChimeraState.hx, patch CodenameEngine/0003): the "Game State" memory
@@ -188,7 +194,7 @@ extern "C" void chimera_game_state(double song_position, double beat, int step, 
 }
 
 static char g_load_error[1024];
-static int g_render = 1;
+ECL_INVISIBLE static int g_render = 1;
 
 /* ---- the window's OpenGL: Mesa's OSMesa ---------------------------------- */
 
@@ -287,13 +293,11 @@ extern "C" bool chimera_gl_swap(int width, int height)
 	static void (*finish)(void);
 	if (!finish) finish = (void (*)(void))OSMesaGetProcAddress("glFinish");
 	finish();
+	const int w = gl->w, h = gl->h;
 	if (g_render)
-	{
-		const int w = gl->w, h = gl->h;
-		for (int i = 0; i < w * h; i++) g.picture[i] = gl->buffer[i] | 0xff000000u;
-		g.pic_w = w;
-		g.pic_h = h;
-	}
+		for (int i = 0; i < w * h; i++) g_picture[i] = gl->buffer[i] | 0xff000000u;
+	g.pic_w = w;
+	g.pic_h = h;
 	g.frame_swapped = 1;
 	/* a window resized since: the next frame draws at its new size */
 	if (width != gl->w || height != gl->h) gl_bind(gl, width, height);
@@ -532,7 +536,7 @@ ECL_EXPORT void FrameAdvance(uint64_t packed)
 	g.audio_frames = n;
 }
 
-ECL_EXPORT uint32_t *GetVideoBgra(void) { return g.picture; }
+ECL_EXPORT uint32_t *GetVideoBgra(void) { return g_picture; }
 ECL_EXPORT int GetVideoWidth(void) { return g.pic_w ? g.pic_w : 1280; }
 ECL_EXPORT int GetVideoHeight(void) { return g.pic_h ? g.pic_h : 720; }
 ECL_EXPORT int16_t *GetAudio(void) { return g.audio; }
